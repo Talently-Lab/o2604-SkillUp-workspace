@@ -1,7 +1,6 @@
 require('dotenv').config();
 const { Pool } = require('pg');
 
-// ── Validación de variables de entorno críticas ──────────────────────────────
 const REQUIRED_ENV = ['DATABASE_URL', 'JWT_SECRET'];
 const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
 if (missing.length > 0) {
@@ -10,15 +9,18 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-// ── Pool de conexiones PostgreSQL ────────────────────────────────────────────
+const isLocal =
+  process.env.DATABASE_URL.includes('localhost') ||
+  process.env.DATABASE_URL.includes('127.0.0.1');
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }, // Requerido por Supabase (funciona también en local)
+  ssl: isLocal ? false : { rejectUnauthorized: false },
 });
 
 pool.connect()
   .then((client) => {
-    console.log('✅ Base de datos PostgreSQL (Supabase) conectada correctamente');
+    console.log('✅ Base de datos PostgreSQL conectada correctamente');
     client.release();
   })
   .catch((err) => {
