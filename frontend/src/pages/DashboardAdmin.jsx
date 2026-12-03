@@ -12,7 +12,7 @@ function DashboardAdmin() {
   const [msgType, setMsgType] = useState("info");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ title: "", description: "", price: "", status: "ACTIVO" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", status: "ACTIVO", category: "", level: "" });
 
   useEffect(() => {
     document.title = "Panel Administrador | SkillUp Campus";
@@ -39,14 +39,14 @@ function DashboardAdmin() {
   }, [navigate]);
 
   const showMsg = (text, type = "info") => { setMsg(text); setMsgType(type); };
-  const handleNew = () => { setEditing(null); setForm({ title: "", description: "", price: "", status: "ACTIVO" }); setShowForm(true); setMsg(""); };
-  const handleEdit = (c) => { setEditing(c); setForm({ title: c.title || c.name || "", description: c.description || "", price: c.price || "", status: c.status || "ACTIVO" }); setShowForm(true); setMsg(""); };
+  const handleNew = () => { setEditing(null); setForm({ title: "", description: "", price: "", status: "ACTIVO", category: "", level: "" }); setShowForm(true); setMsg(""); };
+  const handleEdit = (c) => { setEditing(c); setForm({ title: c.title || c.name || "", description: c.description || "", price: c.price || "", status: c.status || "ACTIVO", category: c.category || c.group || "", level: c.level || "" }); setShowForm(true); setMsg(""); };
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) { showMsg("El nombre del curso es obligatorio.", "error"); return; }
     if (!form.description.trim()) { showMsg("La descripción es obligatoria.", "error"); return; }
     try {
-      const payload = { title: form.title.trim(), name: form.title.trim(), description: form.description.trim(), price: form.price, status: form.status };
+      const payload = { title: form.title.trim(), name: form.title.trim(), description: form.description.trim(), price: form.price, status: form.status, category: form.category, level: form.level, group: form.category };
       if (editing) {
         await updateCourse(editing.id, payload);
         setCourses(courses.map((c) => String(c.id) === String(editing.id) ? { ...c, ...payload } : c));
@@ -96,10 +96,15 @@ function DashboardAdmin() {
           <input className="input input-bordered w-full mb-3" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Nombre del curso" />
           <label className="text-sm font-bold">Descripción</label>
           <textarea className="textarea textarea-bordered w-full mb-3" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Descripción" />
+          <div className="flex gap-3 mb-3">
+            <div className="flex-1"><label className="text-sm font-bold">Categoría *</label><select className="select select-bordered w-full" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}><option value="">Elegí categoría</option><option>Ofimática y primeros pasos en datos</option><option>Inicio en programación</option><option>Programación orientada a la IA</option></select></div>
+            <div className="flex-1"><label className="text-sm font-bold">Nivel *</label><select className="select select-bordered w-full" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}><option value="">Elegí nivel</option><option>Inicial</option><option>Inicial con base de Python</option><option>Intermedio</option></select></div>
+          </div>
           <div className="flex gap-3">
             <div className="flex-1"><label className="text-sm font-bold">Precio / Estado</label><input className="input input-bordered w-full" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Precio o Gratis" /></div>
             <div className="flex-1"><label className="text-sm font-bold">Estado</label><select className="select select-bordered w-full" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option>ACTIVO</option><option>INACTIVO</option><option>BORRADOR</option></select></div>
           </div>
+          <p className="text-xs opacity-70 mt-2">* Categoría y Nivel son obligatorios para las métricas del catálogo (Data Analyst).</p>
           <div className="flex gap-3 mt-4">
             <button type="submit" className="btn btn-primary">{editing ? "Guardar cambios" : "Crear curso"}</button>
             <button type="button" onClick={() => setShowForm(false)} className="btn btn-outline">Cancelar</button>
@@ -111,12 +116,14 @@ function DashboardAdmin() {
       ) : (
         <div className="overflow-x-auto mt-4">
           <table className="table w-full">
-            <thead><tr><th>Curso</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Curso</th><th>Descripción</th><th>Categoría</th><th>Nivel</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody>
               {courses.map((c) => (
                 <tr key={c.id}>
                   <td className="font-bold">{c.title || c.name}</td>
                   <td className="max-w-xs truncate">{c.description || "-"}</td>
+                  <td>{c.category || c.group || "-"}</td>
+                  <td>{c.level || "-"}</td>
                   <td>{c.status || "ACTIVO"}</td>
                   <td className="flex gap-2"><button onClick={() => handleEdit(c)} className="btn btn-sm btn-outline">Editar</button><button onClick={() => handleDelete(c)} className="btn btn-sm btn-error">Eliminar</button></td>
                 </tr>
