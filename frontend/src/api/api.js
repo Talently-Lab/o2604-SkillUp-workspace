@@ -6,6 +6,43 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
 
 // [PO - Kit Data Analyst] Eventos a trackear: minúsculas_con_guion_bajo
 // view_course_list, view_course, click_enroll, enroll_success, sign_up, login
+
+// Semana 6 - Admin: GET /api/admin/users
+export async function getAdminUsers() {
+  const token = localStorage.getItem("token");
+  return request("/admin/users", {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
+// Semana 6 - Admin: POST /api/courses (crear) - PUT /api/courses/:id (editar) - DELETE /api/courses/:id
+export async function createCourse(course) {
+  const token = localStorage.getItem("token");
+  return request("/courses", {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: JSON.stringify(course),
+  });
+}
+
+export async function updateCourse(id, course) {
+  const token = localStorage.getItem("token");
+  return request(`/courses/${id}`, {
+    method: "PUT",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: JSON.stringify(course),
+  });
+}
+
+export async function deleteCourse(id) {
+  const token = localStorage.getItem("token");
+  return request(`/courses/${id}`, {
+    method: "DELETE",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
 export function trackEvent(event, props = {}) {
   const payload = { event, ...props, at: new Date().toISOString() };
   // 1. Para ver en DevTools > Consola
@@ -141,4 +178,4 @@ export async function enroll(course_id) {
 }
 
 export { API_URL };
-export default { login, sign_up, getCourses, logout, getToken, saveSession, getSessionUser, isLoggedIn, getMyEnrollments, enroll, API_URL };
+export default { login, sign_up, getCourses, logout, getToken, saveSession, getSessionUser, isLoggedIn, getMyEnrollments, enroll, API_URL, getAdminUsers, createCourse, updateCourse, deleteCourse };
