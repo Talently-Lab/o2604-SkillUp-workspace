@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getMyEnrollments, getSessionUser, logout } from "../api/api";
+import emptyImg from "../assets/estado-vacio-ilustracion.svg";
 
 function DashboardUsuario() {
     const navigate = useNavigate();
@@ -36,7 +37,7 @@ function DashboardUsuario() {
                     return;
                 }
                 // 404 = backend todavía no tiene /enrollments/me o no hay inscripciones.
-                // No es error para mostrar, es Empty State: "Aún no tenés cursos activos".
+                // No es error para mostrar, es Empty State.
                 if (err.status === 404) {
                     setCourses([]);
                     setError("");
@@ -63,10 +64,10 @@ function DashboardUsuario() {
             {error && (<div className="alert alert-warning mt-6"><span>{error}</span></div>)}
             {enrolledCount === 0 ? (
               <div className="card bg-base-100 shadow p-8 mt-6 text-center max-w-2xl mx-auto">
-                <div className="text-6xl mb-4">📚</div>
-                <h2 className="text-2xl font-bold">Aún no tenés cursos activos</h2>
-                <p className="opacity-80 mt-2">Explorá el catálogo y da tu primer paso en tecnología.</p>
-                <Link to="/catalogo" className="btn btn-primary mt-6">Explorar el catálogo</Link>
+                <img src={emptyImg} alt="Todavia sin cursos" className="w-40 mx-auto mb-4" />
+                <h2 className="text-2xl font-bold">¿Qué te gustaría aprender a hacer?</h2>
+                <p className="opacity-80 mt-2">Todavía no tenés cursos. Podés empezar con una planilla para tu trabajo, una primera web o un proyecto con IA. Mirá el catálogo y elegí lo que te sirva.</p>
+                <Link to="/catalogo" className="btn btn-primary mt-6">Ver cursos</Link>
               </div>
             ) : (
               <>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { enroll, getCourses, trackEvent, getToken } from "../api/api";
+import successImg from "../assets/popup-inscripcion-exitosa.svg";
 
 const CURSOS_MKTG = [
   { id: "mktg-excel", title: "Excel desde cero para el trabajo", description: "Armá una planilla de ingresos y gastos con fórmulas y gráficos. Empezá desde cero.", group: "Ofimática y primeros pasos en datos", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora" },
@@ -20,6 +21,7 @@ function CursoDetalle() {
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [enrollMsg, setEnrollMsg] = useState("");
+  const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,14 +29,12 @@ function CursoDetalle() {
       .then((data) => {
         if (cancelled) return;
         const list = Array.isArray(data) ? data : data.data || [];
-        // Primero busca en la API, si no está, busca en el fallback MKTG (los 4 que muestra el Catálogo)
         const found = findCourse(list, id) || findCourse(CURSOS_MKTG, id);
         setCourse(found || null);
         setLoading(false);
       })
       .catch(() => {
         if (cancelled) return;
-        // Sin backend: igual mostrar el curso MKTG, no "Curso no encontrado"
         setCourse(findCourse(CURSOS_MKTG, id) || null);
         setLoading(false);
       });
@@ -61,7 +61,7 @@ function CursoDetalle() {
     setEnrollMsg("");
     try {
       await enroll(course.id);
-      setEnrollMsg("¡Te inscribiste! Ya podés empezar este curso.");
+      setShowSuccess(true);
     } catch (err) {
       if (err.status === 401) setEnrollMsg("Tu sesión venció. Iniciá sesión de nuevo y volvé a intentar inscribirte.");
       else if (err.status === 409 || err.status === 400) setEnrollMsg("Ya estás inscripto en este curso. Podés verlo en Mi campus.");
@@ -99,6 +99,18 @@ function CursoDetalle() {
       </div>
       {enrollMsg && (<div className="alert alert-info mt-4"><span>{enrollMsg}</span>{enrollMsg.includes("sesión") && (<Link to="/login" className="link link-primary ml-2">Ir a Login</Link>)}{enrollMsg.includes("Ya estás inscripto") && (<Link to="/dashboard" className="link link-primary ml-2">Ir a Mi campus</Link>)}</div>)}
       <p className="text-sm mt-4 opacity-70">{getToken() ? "Ya estás logueado, podés inscribirte y empezar a aprender." : "Creá tu cuenta para inscribirte y empezar a aprender."}</p>
+
+      {showSuccess && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="card bg-base-100 shadow p-8 max-w-sm w-full text-center relative">
+            <button onClick={() => setShowSuccess(false)} className="btn btn-sm btn-ghost absolute top-2 right-2">✕</button>
+            <img src={successImg} alt="Inscripción exitosa" className="w-32 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold">¡Inscripción exitosa!</h2>
+            <p className="opacity-80 mt-2">Te inscribiste en "{course?.title}". Podés acceder desde Mis cursos.</p>
+            <Link to="/dashboard" className="btn btn-primary mt-5 w-full">Ir a Mis cursos</Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

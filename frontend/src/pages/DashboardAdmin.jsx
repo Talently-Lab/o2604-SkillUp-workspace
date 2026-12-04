@@ -12,7 +12,7 @@ function DashboardAdmin() {
   const [msgType, setMsgType] = useState("info");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ title: "", description: "", price: "", status: "ACTIVO", category: "", level: "" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", status: "ACTIVO", category: "", level: "", requirements: "", image: "" });
 
   useEffect(() => {
     document.title = "Panel Administrador | SkillUp Campus";
@@ -39,33 +39,39 @@ function DashboardAdmin() {
   }, [navigate]);
 
   const showMsg = (text, type = "info") => { setMsg(text); setMsgType(type); };
-  const handleNew = () => { setEditing(null); setForm({ title: "", description: "", price: "", status: "ACTIVO", category: "", level: "" }); setShowForm(true); setMsg(""); };
-  const handleEdit = (c) => { setEditing(c); setForm({ title: c.title || c.name || "", description: c.description || "", price: c.price || "", status: c.status || "ACTIVO", category: c.category || c.group || "", level: c.level || "" }); setShowForm(true); setMsg(""); };
+  const handleNew = () => { setEditing(null); setForm({ title: "", description: "", price: "", status: "ACTIVO", category: "", level: "", requirements: "", image: "" }); setShowForm(true); setMsg(""); };
+  const handleEdit = (c) => { setEditing(c); setForm({ title: c.title || c.name || "", description: c.description || "", price: c.price || "", status: c.status || "ACTIVO", category: c.category || c.group || "", level: c.level || "", requirements: c.requirements || c.prerequisites || "", image: c.image || "" }); setShowForm(true); setMsg(""); };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title.trim()) { showMsg("El nombre del curso es obligatorio.", "error"); return; }
-    if (!form.description.trim()) { showMsg("La descripción es obligatoria.", "error"); return; }
+    // AD05 / AV01 / AV06 / AV07 - textos de Marketing 03-12
+    if (!form.title.trim()) { showMsg('Completá "Título del curso" para continuar.', "error"); return; }
+    if (!form.description.trim()) { showMsg('Completá "Descripción" para continuar.', "error"); return; }
+    if (!form.category) { showMsg('Elegí una opción válida en "Categoría".', "error"); return; }
+    if (!form.level) { showMsg('Elegí una opción válida en "Nivel".', "error"); return; }
     try {
-      const payload = { title: form.title.trim(), name: form.title.trim(), description: form.description.trim(), price: form.price, status: form.status, category: form.category, level: form.level, group: form.category };
+      const payload = { title: form.title.trim(), name: form.title.trim(), description: form.description.trim(), price: form.price, status: form.status, category: form.category, level: form.level, group: form.category, requirements: form.requirements.trim(), prerequisites: form.requirements.trim(), image: form.image.trim() };
+      showMsg("Creando el curso...", "info");
       if (editing) {
         await updateCourse(editing.id, payload);
         setCourses(courses.map((c) => String(c.id) === String(editing.id) ? { ...c, ...payload } : c));
-        showMsg("Curso actualizado correctamente.", "success");
+        showMsg("Cambios guardados. Los datos ya se muestran actualizados.", "success");
       } else {
         const created = await createCourse(payload);
         const newCourse = created?.course || created?.data || { ...payload, id: `tmp-${Date.now()}` };
         setCourses([...courses, newCourse]);
-        showMsg("Curso creado correctamente.", "success");
+        showMsg("Creaste el curso. Ya está disponible en el catálogo.", "success");
       }
       setShowForm(false); setEditing(null);
     } catch (err) {
       const backendMsg = err.data?.message || err.data?.error || err.message;
-      if (err.status === 400 || err.status === 422) showMsg(backendMsg || "Revisá los datos del formulario.", "error");
+      if (err.status === 400 || err.status === 422) showMsg(backendMsg || "Revisá los campos marcados para continuar.", "error");
       else if (err.status === 401 || err.status === 403) showMsg("No tenés permiso de administrador para esta acción.", "error");
       else if (err.status === 404) showMsg("El backend todavía no tiene habilitado crear/editar cursos (404).", "error");
       else showMsg("No pudimos guardar el curso. Volvé a intentar.", "error");
     }
   };
+
   const handleDelete = async (c) => {
     if (!window.confirm(`¿Estás seguro de eliminar este curso? "${c.title || c.name}"`)) return;
     try {
@@ -89,28 +95,54 @@ function DashboardAdmin() {
         <h2 className="text-2xl font-bold">Cursos</h2>
         <button onClick={handleNew} className="btn btn-primary">+ Nuevo curso</button>
       </div>
+
       {showForm && (
         <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-4">
-          <h3 className="text-xl font-bold mb-4">{editing ? "Editar curso" : "Crear curso"}</h3>
-          <label className="text-sm font-bold">Nombre</label>
-          <input className="input input-bordered w-full mb-3" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Nombre del curso" />
+          <h3 className="text-xl font-bold">Crear curso</h3>
+          <p className="opacity-80 text-sm mb-4">Contá qué se va a aprender y qué hace falta para empezar.</p>
+
+          <label className="text-sm font-bold">Título del curso</label>
+          <input className="input input-bordered w-full" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Nombre del curso" />
+          <p className="text-xs opacity-70 mb-3">Usá el nombre completo del curso, tal como aparece en el catálogo.</p>
+
           <label className="text-sm font-bold">Descripción</label>
-          <textarea className="textarea textarea-bordered w-full mb-3" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Descripción" />
-          <div className="flex gap-3 mb-3">
-            <div className="flex-1"><label className="text-sm font-bold">Categoría *</label><select className="select select-bordered w-full" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}><option value="">Elegí categoría</option><option>Ofimática y primeros pasos en datos</option><option>Inicio en programación</option><option>Programación orientada a la IA</option></select></div>
-            <div className="flex-1"><label className="text-sm font-bold">Nivel *</label><select className="select select-bordered w-full" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}><option value="">Elegí nivel</option><option>Inicial</option><option>Inicial con base de Python</option><option>Intermedio</option></select></div>
+          <textarea className="textarea textarea-bordered w-full" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Descripción" />
+          <p className="text-xs opacity-70 mb-3">Contá qué va a poder hacer la persona y con qué trabajo lo va a practicar.</p>
+
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <label className="text-sm font-bold">Categoría / Grupo</label>
+              <select className="select select-bordered w-full" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}><option value="">Elegí categoría</option><option>Ofimática y primeros pasos en datos</option><option>Inicio en programación</option><option>Programación orientada a la IA</option></select>
+              <p className="text-xs opacity-70 mb-3">Elegí el grupo que corresponda al contenido del curso.</p>
+            </div>
+            <div className="flex-1">
+              <label className="text-sm font-bold">Nivel</label>
+              <select className="select select-bordered w-full" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}><option value="">Elegí nivel</option><option>Inicial</option><option>Inicial con base de Python</option><option>Intermedio</option></select>
+              <p className="text-xs opacity-70 mb-3">Indicá el nivel que mejor describa la dificultad del curso.</p>
+            </div>
           </div>
+
+          <label className="text-sm font-bold">Requisitos</label>
+          <input className="input input-bordered w-full" value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} placeholder="Ej: Manejo básico de PC" />
+          <p className="text-xs opacity-70 mb-3">Aclará qué necesita saber la persona antes de empezar.</p>
+
+          <label className="text-sm font-bold">Imagen</label>
+          <input className="input input-bordered w-full" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="URL de la imagen (opcional)" />
+          <p className="text-xs opacity-70 mb-3">Si no agregás una imagen, se muestra la miniatura de SkillUp Campus.</p>
+
           <div className="flex gap-3">
             <div className="flex-1"><label className="text-sm font-bold">Precio / Estado</label><input className="input input-bordered w-full" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Precio o Gratis" /></div>
             <div className="flex-1"><label className="text-sm font-bold">Estado</label><select className="select select-bordered w-full" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option>ACTIVO</option><option>INACTIVO</option><option>BORRADOR</option></select></div>
           </div>
-          <p className="text-xs opacity-70 mt-2">* Categoría y Nivel son obligatorios para las métricas del catálogo (Data Analyst).</p>
+
+          <p className="text-xs opacity-70 mt-2">Categoría y Nivel son obligatorios para las métricas del catálogo (Data Analyst).</p>
           <div className="flex gap-3 mt-4">
             <button type="submit" className="btn btn-primary">{editing ? "Guardar cambios" : "Crear curso"}</button>
             <button type="button" onClick={() => setShowForm(false)} className="btn btn-outline">Cancelar</button>
           </div>
         </form>
       )}
+
       {courses.length === 0 ? (
         <div className="card bg-base-100 shadow p-6 mt-4 text-center"><p className="opacity-80">Todavía no hay cursos cargados desde el backend. Podés crear uno con el botón de arriba.</p></div>
       ) : (
