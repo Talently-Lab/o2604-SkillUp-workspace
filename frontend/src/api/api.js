@@ -22,6 +22,28 @@ export function trackEvent(event, props = {}) {
 }
 export const track = trackEvent;
 
+// Semana 5 / QA CP-INS-24 - Sesión unificada
+// UNA sola forma de guardar sesión en todo el frontend:
+// localStorage "token" = string del token
+// localStorage "user"  = objeto user SIN token adentro
+// Si algún lugar guardaba el token adentro de "user", el resto no lo encontraba
+// y mandaba a /register aunque la Navbar dijera "Hola, Estudiante".
+export function saveSession(token, user) {
+  if (token) localStorage.setItem("token", token);
+  if (user) {
+    const { token: _t, ...userWithoutToken } = user;
+    localStorage.setItem("user", JSON.stringify(userWithoutToken));
+  }
+}
+export function getSessionUser() {
+  try {
+    return JSON.parse(localStorage.getItem("user") || "null");
+  } catch { return null; }
+}
+export function isLoggedIn() {
+  return !!localStorage.getItem("token");
+}
+
 // Helper para hacer fetch con manejo de errores MKTG Semana 2
 async function request(path, options = {}) {
   let res;
@@ -61,8 +83,7 @@ export async function login(email, password) {
   // Guardar sesión
   trackEvent("login", {});
   if (data?.token) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user || { email: normalizedEmail }));
+    saveSession(data.token, data.user || { email: normalizedEmail });
   }
   return data;
 }
@@ -94,8 +115,15 @@ export function getToken() {
   return localStorage.getItem("token");
 }
 
-export { API_URL };
-export default { login, sign_up, getCourses, logout, getToken, API_URL };
+// Semana 5 - Dashboard Alumno: GET /api/enrollments/me
+export async function getMyEnrollments() {
+  const token = localStorage.getItem("token");
+  return request("/enrollments/me", {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
 
 // [PO - Kit Data Analyst] Inscripción
 // click_enroll: cuando toca "Inscribirme" - props: course_id, logueado (si/no)
@@ -111,3 +139,6 @@ export async function enroll(course_id) {
   trackEvent("enroll_success", { course_id });
   return data;
 }
+
+export { API_URL };
+export default { login, sign_up, getCourses, logout, getToken, saveSession, getSessionUser, isLoggedIn, getMyEnrollments, enroll, API_URL };

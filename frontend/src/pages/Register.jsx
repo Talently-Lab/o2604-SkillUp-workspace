@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sign_up } from "../api/api";
-import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
 
 function Register() {
 
@@ -59,9 +58,11 @@ function Register() {
         setMessage("Tu cuenta ya está lista. Elegí qué querés aprender a hacer. (Modo demo: backend sin conexión)");
         return;
       }
-      if (err.status === 400) {
+      if (err.status === 400 || err.status === 409) {
+        // QA CP-INS-04: UN solo mensaje de duplicado, junto al campo.
+        // Antes se mostraban dos mensajes iguales: emailError + message.
+        // Ahora solo emailError, para no duplicar.
         setEmailError("Ese correo ya está en uso. Iniciá sesión o usá otro correo.");
-        setMessage("Ese correo ya está en uso. Iniciá sesión o usá otro correo.");
       } else {
         setMessage("No pudimos crear tu cuenta en este momento. Volvé a intentar en unos minutos.");
       }
@@ -156,13 +157,9 @@ function Register() {
           {termsError && <p className="text-error text-sm">{termsError}</p>}
 
           {message && (
-            <div className="su-alert exito" role="alert">
-  <IconExito />
-  <div className="su-alert-body">
-    <p className="su-alert-title">Tu cuenta ya está lista.</p>
-    <p>Ya podés iniciar sesión.</p>
-  </div>
-</div>
+            <div className={`alert ${success ? "alert-success" : "alert-info"}`}>
+              <span>{message}</span>
+            </div>
           )}
 
           {success ? (
