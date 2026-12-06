@@ -1,6 +1,8 @@
 // [Frontend] 1. Conexión a la API (3h) | [US-01]
 // Archivo central para todas las llamadas al Backend
 // Nomenclatura oficial del cliente - Data Analyst: login y sign_up
+// Alias para Register.jsx - misma función, otro nombre
+export const register = sign_up;
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
 
@@ -178,4 +180,4 @@ export async function enroll(course_id) {
 }
 
 export { API_URL };
-export default { login, sign_up, getCourses, logout, getToken, saveSession, getSessionUser, isLoggedIn, getMyEnrollments, enroll, API_URL, getAdminUsers, createCourse, updateCourse, deleteCourse };
+export default { login, sign_up, register, getCourses, logout, getToken, saveSession, getSessionUser, isLoggedIn, getMyEnrollments, enroll, API_URL, getAdminUsers, createCourse, updateCourse, deleteCourse };
