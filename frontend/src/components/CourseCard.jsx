@@ -1,6 +1,4 @@
 import { Link } from "react-router-dom";
-import placeholderClaro from "../assets/curso-sin-foto-4x3-claro.svg";
-import placeholderOscuro from "../assets/curso-sin-foto-4x3-oscuro.svg";
 
 function CourseCard({ course }) {
   if (!course) return null;
@@ -27,26 +25,8 @@ function CourseCard({ course }) {
   return (
     <div className="card bg-base-100 shadow-xl h-full flex flex-col">
       <figure>
-        <figure>
-  {course.image || course.cover || course.thumbnail ? (
-    <img src={course.image || course.cover || course.thumbnail} alt={title} />
-  ) : (
-    <picture>
-      <source
-        media="(prefers-color-scheme: dark)"
-        srcSet="/assets/curso-sin-foto-4x3-oscuro-400.webp 400w, /assets/curso-sin-foto-4x3-oscuro-800.webp 800w, /assets/curso-sin-foto-4x3-oscuro-1200.webp 1200w"
-      />
-      <source
-        srcSet="/assets/curso-sin-foto-4x3-claro-400.webp 400w, /assets/curso-sin-foto-4x3-claro-800.webp 800w, /assets/curso-sin-foto-4x3-claro-1200.webp 1200w"
-      />
-      <img
-        src={placeholderClaro}
-        alt={title}
-        className="w-full"
-      />
-    </picture>
-  )}
-</figure>
+        {/* Imagen genérica por ahora - MKTG/DG Semana 2-3 traerán imágenes reales */}
+        <img src="https://placehold.co/600x400" alt={title} />
       </figure>
       <div className="card-body flex flex-col flex-1">
         {/* MKTG Semana 1: usar títulos completos y permitir que ocupen más de una línea */}
@@ -55,9 +35,9 @@ function CourseCard({ course }) {
 
         <div className="flex flex-wrap gap-2 mb-2">
           {/* Grupo MKTG: Ofimática / Inicio en programación / Programación orientada a la IA */}
-          <span className="badge badge-primary">{group}</span>
+          <span className="badge badge-primary h-auto min-h-[28px] whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
           {level && (
-            <span className="badge badge-secondary">Nivel {level}</span>
+            <span className="badge badge-secondary h-auto min-h-[28px] whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">Nivel {level}</span>
           )}
         </div>
 

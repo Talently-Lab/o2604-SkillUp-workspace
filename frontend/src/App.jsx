@@ -23,8 +23,10 @@ function App() {
 
       <main
         style={{
-          padding: "var(--spacing-lg)",
-          minHeight: "80vh"
+          padding: "16px",
+		  minHeight: "80vh",
+          overflowX: "hidden",
+          maxWidth: "100vw"
         }}
       >
         <Routes>
