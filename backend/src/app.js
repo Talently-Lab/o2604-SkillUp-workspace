@@ -1,6 +1,6 @@
 require('dotenv').config();
-const express       = require('express');
-const cors          = require('cors');
+const express           = require('express');
+const cors              = require('cors');
 const authRoutes        = require('./routes/auth.routes');
 const coursesRoutes     = require('./routes/courses.routes');
 const enrollmentsRoutes = require('./routes/enrollments.routes');
@@ -10,17 +10,21 @@ const errorHandler      = require('./middlewares/errorHandler');
 const app  = express();
 const PORT = process.env.PORT || 3001;
 
-// ── CORS ─────────────────────────────────────────────────────────────────────
+// ── CORS preparado para desarrollo local y dominios públicos de producción ──
+const allowedOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',').map((url) => url.trim())
+  : '*';
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  origin: allowedOrigins,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 // ── Body parser con límite de tamaño ─────────────────────────────────────────
 app.use(express.json({ limit: '1mb' }));
 
-// ── Health check ──────────────────────────────────────────────────────────────
+// ── Health check ─────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.json({
     message: 'API de SkillUp Campus funcionando correctamente',
@@ -28,16 +32,23 @@ app.get('/', (req, res) => {
   });
 });
 
-// ── Rutas ─────────────────────────────────────────────────────────────────────
+// ── Rutas ────────────────────────────────────────────────────────────────────
 app.use('/api/auth',        authRoutes);
 app.use('/api/courses',     coursesRoutes);
 app.use('/api/enrollments', enrollmentsRoutes);
 app.use('/api/admin',       adminRoutes);
 
+// ── Manejador 404 JSON para rutas inexistentes ───────────────────────────────
+app.use((req, res) => {
+  res.status(404).json({
+    error: `Ruta no encontrada: ${req.method} ${req.originalUrl}`,
+  });
+});
+
 // ── Middleware global de errores (debe ir DESPUÉS de las rutas) ───────────────
 app.use(errorHandler);
 
-// ── Inicio del servidor ───────────────────────────────────────────────────────
+// ── Inicio del servidor ──────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`🚀 Servidor SkillUp corriendo en http://localhost:${PORT}`);
 });
