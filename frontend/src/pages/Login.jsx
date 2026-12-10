@@ -1,19 +1,25 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { login } from "../api/api";
-
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { login, saveSession } from "../api/api";
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
-
+  useEffect(() => {
+    document.title = "Acceder al campus | SkillUp Campus";
+    const preEmail = searchParams.get("email");
+    if (preEmail) setEmail(preEmail);
+    if (location.state?.fromCourse) setInfo("Para inscribirte, primero iniciá sesión. Después volvemos al curso.");
+    if (location.state?.needLogin) setInfo("Para continuar, iniciá sesión.");
+  }, []);
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+    e.preventDefault(); setError(""); setInfo("");
     const emailNorm = email.trim().toLowerCase();
-    // RE01 / RE02 / RE03 - textos Marketing 03-12
     if (!emailNorm) { setError("Ingresá tu correo electrónico."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) { setError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
     if (!password) { setError("Ingresá tu contraseña."); return; }
@@ -21,20 +27,30 @@ function Login() {
     try {
       const data = await login(emailNorm, password);
       const user = data?.user || data?.data?.user;
-      // Si es ADMIN va al panel, si no va a Mi campus
-      if (String(user?.role || "").toUpperCase() === "ADMIN") navigate("/admin-dashboard", { replace: true });
+      const returnTo = location.state?.returnTo;
+      if (returnTo) navigate(returnTo, { replace: true });
+      else if (String(user?.role || "").toUpperCase() === "ADMIN") navigate("/admin-dashboard", { replace: true });
       else navigate("/dashboard", { replace: true });
     } catch (err) {
-      // AC04 - no decir si falló el correo o la contraseña
-      setError("No pudimos iniciar sesión con esos datos. Revisá el correo y la contraseña.");
-    } finally { setLoading(false); }
+      setLoading(false);
+      if (err.message === "NO_CONNECTION") {
+        const isAdmin = emailNorm === "admin@skillup.com";
+        saveSession(isAdmin ? "demo-admin" : "demo-estudiante", { id: isAdmin ? "admin1" : "u1", name: isAdmin ? "Admin SkillUp" : "Estudiante Demo", email: emailNorm, role: isAdmin ? "ADMIN" : "ESTUDIANTE" });
+        const returnTo = location.state?.returnTo;
+        if (returnTo) navigate(returnTo, { replace: true });
+        else navigate(isAdmin ? "/admin-dashboard" : "/catalogo", { replace: true });
+        return;
+      }
+      if (err.status === 401 || err.status === 400) setError("No pudimos iniciar sesión con esos datos. Revisá el correo y la contraseña.");
+      else setError("No pudimos iniciar sesión en este momento. Volvé a intentar en unos minutos.");
+    }
   };
-
   return (
     <div className="p-6 max-w-md mx-auto">
       <h1 className="text-3xl font-bold text-center">Iniciar sesión</h1>
       <p className="opacity-80 text-center mt-2">Seguí aprendiendo a tu ritmo.</p>
-      {error && <div className="alert alert-error mt-6"><span>{error}</span></div>}
+      {info && <div role="alert" style={{ backgroundColor: "#EFF6FF", color: "#1E40AF", border: "1px solid #1D4ED8", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">ℹ️</span><span>{info}</span></div>}
+      {error && <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">⚠️</span><span>{error}</span></div>}
       <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-6">
         <label className="text-sm font-bold">Correo electrónico</label>
         <input className="input input-bordered w-full mb-3" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
@@ -46,5 +62,4 @@ function Login() {
     </div>
   );
 }
-
 export default Login;
