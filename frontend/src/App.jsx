@@ -15,6 +15,7 @@ import DashboardAdmin from "./pages/DashboardAdmin";
 import CursoDetalle from "./pages/CursoDetalle";
 
 import "./estilos/estados.css";
+import AdminRoute from "./components/AdminRoute";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
           <Route path="/dashboard" element={<DashboardUsuario />} />
           <Route path="/curso/:id" element={<CursoDetalle />} />
           <Route path="/admin-dashboard" element={<DashboardAdmin />} />
+		  <Route path="/admin" element={<AdminRoute />} />
         </Routes>
       </main>
 

@@ -47,13 +47,13 @@ function Login() {
   };
   return (
     <div className="p-6 max-w-md mx-auto">
-      <h1 className="text-3xl font-bold text-center">Iniciar sesión</h1>
+      <h1 className="text-3xl font-bold text-center">Entrá a SkillUp Campus</h1>
       <p className="opacity-80 text-center mt-2">Seguí aprendiendo a tu ritmo.</p>
       {info && <div role="alert" style={{ backgroundColor: "#EFF6FF", color: "#1E40AF", border: "1px solid #1D4ED8", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">ℹ️</span><span>{info}</span></div>}
       {error && <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">⚠️</span><span>{error}</span></div>}
-      <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-6">
+      <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-6" noValidate>
         <label className="text-sm font-bold">Correo electrónico</label>
-        <input className="input input-bordered w-full mb-3" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
+        <input className="input input-bordered w-full mb-3" type="text" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
         <label className="text-sm font-bold">Contraseña</label>
         <input className="input input-bordered w-full mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Tu contraseña" />
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Ingresando..." : "Ingresar"}</button>

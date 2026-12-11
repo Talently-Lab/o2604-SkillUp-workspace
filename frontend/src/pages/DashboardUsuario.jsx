@@ -20,7 +20,6 @@ function DashboardUsuario() {
         // Esto es lo que Claudia prueba borrando el token en F12 > Application > LocalStorage.
         const token = localStorage.getItem("token");
         if (!token) {
-            try { sessionStorage.setItem("skillup_notice", "Iniciá sesión para continuar."); } catch {}
             navigate("/login", { replace: true });
             return;
         }
@@ -49,7 +48,7 @@ function DashboardUsuario() {
                 // Sin conexion o backend sin enrollments: mostrar Empty State, no romper
                 // El error se muestra suave, sin bloquear la pagina
                 if (err.message !== "NO_CONNECTION") {
-                    setError("No pudimos cargar tus cursos en este momento. Volve a intentar en unos minutos.");
+                    setError("No pudimos cargar tus cursos en este momento. Volvé a intentar en unos minutos.");
                 }
                 setCourses([]);
             } finally {
@@ -71,7 +70,7 @@ function DashboardUsuario() {
                 Tu espacio de aprendizaje
             </h1>
             <p className="opacity-80 mt-2">
-                Hola {user?.name || "Estudiante"}, aca ves tus cursos y seguis aprendiendo a tu ritmo.
+                Hola {user?.name || "Estudiante"}, acá ves tus cursos y seguís aprendiendo a tu ritmo.
             </p>
 
             {error && (
@@ -82,13 +81,15 @@ function DashboardUsuario() {
               /* UXUI Semana 3 - Empty State: alumno sin inscripciones */
               /* MKTG Semana 5 - Microcopy Dashboard vacio */
               <div className="card bg-base-100 shadow p-8 mt-6 text-center max-w-2xl mx-auto">
-                <div className="text-6xl mb-4">📚</div>
-                <h2 className="text-2xl font-bold">Aún no tenés cursos activos</h2>
+                {/* Punto 9 Marina: usar ilustración SVG del repo, sin texto, sin emoji */}
+                {/* Si el archivo es otro, cambiar solo el src. No usar este estado para ocultar error de carga. */}
+                <img src="/illustrations/empty-courses.svg" alt="" aria-hidden="true" className="w-40 h-40 mx-auto mb-4" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <h2 className="text-2xl font-bold">¿Qué te gustaría aprender a hacer?</h2>
                 <p className="opacity-80 mt-2">
-                  Explorá el catálogo y da tu primer paso en tecnología.
+                  Todavía no tenés cursos activos. Elegí un curso práctico y empezá hoy mismo: organizá tus ingresos y gastos con Excel, consultá tus ventas, creá tu primera página web o trabajá textos con IA.
                 </p>
                 <Link to="/catalogo" className="btn btn-primary mt-6">
-                  Explorar el catálogo
+                  Ver cursos
                 </Link>
               </div>
             ) : (
