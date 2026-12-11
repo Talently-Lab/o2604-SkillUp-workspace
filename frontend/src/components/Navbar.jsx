@@ -1,5 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../api/api";
+import logoNegativo from "../assets/logo_horizontal_negativo.svg";
+
 function Navbar() {
   const navigate = useNavigate();
   let user = null;
@@ -10,10 +12,13 @@ function Navbar() {
   return (
     <nav className="bg-primary text-primary-content px-4 py-3 w-full max-w-full overflow-x-hidden" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: "1 1 auto" }}>
-        <Link to="/" className="flex items-center gap-3 min-w-0">
-          <img src="/logo_icono.svg" alt="SkillUp Campus" className="h-10 shrink-0" />
-          <span className="text-lg font-bold whitespace-nowrap truncate">SkillUp Campus</span>
-        </Link>
+        <Link to="/" className="flex items-center">
+			<img 
+				src={logoNegativo} 
+				alt="SkillUp Campus" 
+				className="h-10 w-auto"
+			/>
+		</Link>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px", flex: "1 1 auto" }}>
         <ul className="menu menu-horizontal px-1 items-center gap-1" style={{ display: "flex", flexWrap: "wrap", padding: 0, margin: 0 }}>

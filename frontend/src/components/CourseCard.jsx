@@ -1,4 +1,15 @@
 import { Link } from "react-router-dom";
+import excelImg from "../assets/excel_desde_cero.png";
+import pythonImg from "../assets/python_desde_cero.png";
+import htmlImg from "../assets/primera_web_html_css.png";
+import asistenteImg from "../assets/asistente_python_ia.png";
+
+const portadas = { 
+  "mktg-excel": excelImg,
+  "mktg-python": pythonImg,
+  "mktg-html": htmlImg,
+  "mktg-asistente": asistenteImg,
+};
 
 function CourseCard({ course }) {
   if (!course) return null;
@@ -26,7 +37,7 @@ function CourseCard({ course }) {
     <div className="card bg-base-100 shadow-xl h-full flex flex-col">
       <figure>
         {/* Imagen genérica por ahora - MKTG/DG Semana 2-3 traerán imágenes reales */}
-        <img src="https://placehold.co/600x400" alt={title} />
+        <img src={portadas[course.id] || portadas[course.slug]} alt={course.title} className="w-full aspect-[16/9] object-cover" />
       </figure>
       <div className="card-body flex flex-col flex-1">
         {/* MKTG Semana 1: usar títulos completos y permitir que ocupen más de una línea */}
