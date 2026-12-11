@@ -10,9 +10,12 @@ const errorHandler      = require('./middlewares/errorHandler');
 const app  = express();
 const PORT = process.env.PORT || 3001;
 
-// ── CORS preparado para desarrollo local y dominios públicos de producción ──
+// ── Confiar en el reverse proxy de Render para leer la IP real en rateLimit ──
+app.set('trust proxy', 1);
+
+// ── CORS preparado para desarrollo local y dominios públicos (tolera "/" final) ──
 const allowedOrigins = process.env.FRONTEND_URL
-  ? process.env.FRONTEND_URL.split(',').map((url) => url.trim())
+  ? process.env.FRONTEND_URL.split(',').map((url) => url.trim().replace(/\/+$/, ''))
   : '*';
 
 app.use(cors({
