@@ -1,14 +1,32 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
-
 
 function DashboardAdmin() {
+    let sessionUser = null;
+    try { sessionUser = JSON.parse(localStorage.getItem("user") || "null"); } catch { sessionUser = null; }
+    const isAdmin = sessionUser?.role === "ADMIN";
+    const hasSession = !!localStorage.getItem("token");
     useEffect(() => {
         // MKTG Semana 1 - Metatítulo Panel Admin
         document.title = "Administración | SkillUp Campus";
     }, []);
 
+    if (!hasSession) {
+      return (
+        <div className="p-6 max-w-2xl mx-auto">
+          <div className="su-alert su-alert-info" role="alert"><span>Iniciá sesión para continuar.</span></div>
+          <Link to="/login" className="btn btn-primary mt-4" style={{ minHeight: "44px" }}>Ir a Login</Link>
+        </div>
+      );
+    }
+    if (!isAdmin) {
+      return (
+        <div className="p-6 max-w-2xl mx-auto">
+          <div className="su-alert su-alert-warning" role="alert"><span>Esta sección es solo para administradores.</span></div>
+          <Link to="/" className="btn btn-primary mt-4" style={{ minHeight: "44px" }}>Volver a Inicio</Link>
+        </div>
+      );
+    }
     return (
         <div className="p-6 max-w-6xl mx-auto">
             {/* H1 MKTG Semana 1 - Único H1 */}
