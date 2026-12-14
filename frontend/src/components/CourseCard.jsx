@@ -1,60 +1,73 @@
 import { Link } from "react-router-dom";
 import excelImg from "../assets/excel_desde_cero.png";
+import sqlImg from "../assets/sql_primeros_pasos.png";
 import pythonImg from "../assets/python_desde_cero.png";
 import htmlImg from "../assets/primera_web_html_css.png";
+import iaImg from "../assets/programa_con_ayuda_ia.png";
 import asistenteImg from "../assets/asistente_python_ia.png";
 
-const portadas = { 
+const portadas = {
   "mktg-excel": excelImg,
+  "mktg-sql": sqlImg,
   "mktg-python": pythonImg,
   "mktg-html": htmlImg,
+  "mktg-ia": iaImg,
   "mktg-asistente": asistenteImg,
 };
+
+// Fallback por título: si el back manda id numérico (1,2,3) o slug distinto,
+// igual encontramos la portada por el título. Si no hay, no rompemos la card.
+function portadaDe(course) {
+  if (!course) return null;
+  if (portadas[course.id]) return portadas[course.id];
+  if (course.slug && portadas[course.slug]) return portadas[course.slug];
+  const t = (course.title || "").toLowerCase();
+  if (t.includes("excel")) return excelImg;
+  if (t.includes("asistente")) return asistenteImg;
+  if (t.includes("html") || t.includes("página web") || t.includes("pagina web")) return htmlImg;
+  if (t.includes("sql") || t.includes("análisis de datos") || t.includes("analisis de datos")) return sqlImg;
+  if (t.includes("ayuda de ia") || t.includes("programá") || t.includes("programa con")) return iaImg;
+  if (t.includes("python")) return pythonImg;
+  return null;
+}
 
 function CourseCard({ course }) {
   if (!course) return null;
 
   const title = course.title || "Curso sin título";
-  // MKTG Semana 1: descripción de la tarjeta, no inventar
   const description = course.description || course.result || "Sin descripción";
-  // MKTG Semana 1: Grupo + Nivel
-  // Rodolfo manda level / category / group -> usamos lo que venga
   const group = course.group || course.category || "General";
   const level = course.level || "";
-  // MKTG Semana 1: Requisito tiene que quedar VISIBLE en la tarjeta
-  // Ej: Asistente con Python e IA -> "Variables, condiciones, listas, funciones y archivos en Python"
-  // Ej: Excel -> "Uso básico de computadora"
   const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements || "";
-  // Rodolfo manda instructor, puente no
   const instructor = course.instructor ? `Por ${course.instructor}` : "";
-  // MKTG Semana 1: Precios, duraciones y modalidad se incorporan cuando estén definidos -> NO inventar
-  // Solo mostrar duración si viene de la API
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
-  // Solo mostrar precio si viene de la API
   const price = course.price != null ? `$${course.price}` : "";
+  const imgSrc = portadaDe(course);
 
   return (
     <div className="card bg-base-100 shadow-xl h-full flex flex-col">
-      <figure>
-        {/* Imagen genérica por ahora - MKTG/DG Semana 2-3 traerán imágenes reales */}
-        <img src={portadas[course.id] || portadas[course.slug]} alt={course.title} className="w-full aspect-[16/9] object-cover" />
-      </figure>
+      {imgSrc && (
+        <figure>
+          <img
+            src={imgSrc}
+            alt={title}
+            className="w-full aspect-[16/9] object-contain bg-white"
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
+          />
+        </figure>
+      )}
       <div className="card-body flex flex-col flex-1">
-        {/* MKTG Semana 1: usar títulos completos y permitir que ocupen más de una línea */}
-        {/* No truncar, no line-clamp. UXUI Semana 5: la Card no debe romperse con título de 3 renglones */}
         <h2 className="card-title leading-snug min-h-[3.5rem] items-start">{title}</h2>
 
         <div className="flex flex-wrap gap-2 mb-2">
-          {/* Grupo MKTG: Ofimática / Inicio en programación / Programación orientada a la IA */}
-          <span className="badge badge-primary h-auto min-h-[28px] whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
+          <span className="badge badge-primary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
           {level && (
-            <span className="badge badge-secondary h-auto min-h-[28px] whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">Nivel {level}</span>
+            <span className="badge badge-secondary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">Nivel {level}</span>
           )}
         </div>
 
         <p className="flex-1">{description}</p>
 
-        {/* Requisito MKTG Semana 1 - VISIBLE, no escondido */}
         {requisito && (
           <p className="text-sm mt-3 bg-base-200 p-2 rounded">
             <span className="font-bold">Requisito: </span>
@@ -67,7 +80,6 @@ function CourseCard({ course }) {
         {price && <p className="font-bold mt-1">{price}</p>}
 
         <div className="card-actions justify-end mt-4">
-          {/* MKTG Semana 1: botón es "Ver curso", no "Ver más" -> lleva al detalle */}
           <Link to={`/curso/${course.id}`} className="btn btn-primary">
             Ver curso
           </Link>

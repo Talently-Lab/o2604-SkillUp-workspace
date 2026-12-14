@@ -1,79 +1,92 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import excelImg from "../assets/excel_desde_cero.png";
+import sqlImg from "../assets/sql_primeros_pasos.png";
+import pythonImg from "../assets/python_desde_cero.png";
+import htmlImg from "../assets/primera_web_html_css.png";
+import iaImg from "../assets/programa_con_ayuda_ia.png";
+import asistenteImg from "../assets/asistente_python_ia.png";
 
-function DashboardAdmin() {
-    let sessionUser = null;
-    try { sessionUser = JSON.parse(localStorage.getItem("user") || "null"); } catch { sessionUser = null; }
-    const isAdmin = sessionUser?.role === "ADMIN";
-    const hasSession = !!localStorage.getItem("token");
-    useEffect(() => {
-        // MKTG Semana 1 - Metatítulo Panel Admin
-        document.title = "Administración | SkillUp Campus";
-    }, []);
+const portadas = {
+  "mktg-excel": excelImg,
+  "mktg-sql": sqlImg,
+  "mktg-python": pythonImg,
+  "mktg-html": htmlImg,
+  "mktg-ia": iaImg,
+  "mktg-asistente": asistenteImg,
+};
 
-    if (!hasSession) {
-      return (
-        <div className="p-6 max-w-2xl mx-auto">
-          <div className="su-alert su-alert-info" role="alert"><span>Iniciá sesión para continuar.</span></div>
-          <Link to="/login" className="btn btn-primary mt-4" style={{ minHeight: "44px" }}>Ir a Login</Link>
-        </div>
-      );
-    }
-    if (!isAdmin) {
-      return (
-        <div className="p-6 max-w-2xl mx-auto">
-          <div className="su-alert su-alert-warning" role="alert"><span>Esta sección es solo para administradores.</span></div>
-          <Link to="/" className="btn btn-primary mt-4" style={{ minHeight: "44px" }}>Volver a Inicio</Link>
-        </div>
-      );
-    }
-    return (
-        <div className="p-6 max-w-6xl mx-auto">
-            {/* H1 MKTG Semana 1 - Único H1 */}
-            <h1 className="text-3xl font-bold">
-                Administración del campus
-            </h1>
-            <p className="opacity-80 mt-2">
-                Gestioná los cursos, los usuarios y las inscripciones de SkillUp Campus.
-            </p>
-
-            <div className="stats shadow mt-6 w-full">
-                <div className="stat">
-                    <div className="stat-title">
-                        Cursos Publicados
-                    </div>
-
-                    <div className="stat-value">
-                        7
-                    </div>
-                    <div className="stat-desc">
-                        {/* MKTG Semana 1: catálogo tiene 6 cursos + 1 de prueba / borrador */}
-                        Según MKTG Semana 1, el catálogo tiene 6 cursos. Este 7 es el dato que viene de tu API / mock.
-                    </div>
-                </div>
-            </div>
-
-            {/* Acciones rápidas - Para que el Admin no tenga que buscar */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                <Link to="/catalogo" className="card bg-base-100 shadow p-6 hover:shadow-lg">
-                    <h2 className="text-xl font-bold">Ver catálogo</h2>
-                    <p className="opacity-80 text-sm mt-1">Revisá cómo se ven los cursos publicados.</p>
-                </Link>
-                <div className="card bg-base-100 shadow p-6">
-                    <h2 className="text-xl font-bold">Crear curso</h2>
-                    <p className="opacity-80 text-sm mt-1">Próximamente: POST /api/courses (admin) - Semana 4 Backend.</p>
-                </div>
-                <div className="card bg-base-100 shadow p-6">
-                    <h2 className="text-xl font-bold">Usuarios</h2>
-                    <p className="opacity-80 text-sm mt-1">Próximamente: GET /api/admin/users (admin) - Semana 5 Backend.</p>
-                </div>
-            </div>
-
-            <p className="text-sm opacity-70 mt-6">
-                Nota MKTG Semana 1: Esta página no se indexa en Google (noindex). Solo la ve el administrador.
-            </p>
-        </div>
-    );
+// Fallback por título: si el back manda id numérico (1,2,3) o slug distinto,
+// igual encontramos la portada por el título. Si no hay, no rompemos la card.
+function portadaDe(course) {
+  if (!course) return null;
+  if (portadas[course.id]) return portadas[course.id];
+  if (course.slug && portadas[course.slug]) return portadas[course.slug];
+  const t = (course.title || "").toLowerCase();
+  if (t.includes("excel")) return excelImg;
+  if (t.includes("asistente")) return asistenteImg;
+  if (t.includes("html") || t.includes("página web") || t.includes("pagina web")) return htmlImg;
+  if (t.includes("sql") || t.includes("análisis de datos") || t.includes("analisis de datos")) return sqlImg;
+  if (t.includes("ayuda de ia") || t.includes("programá") || t.includes("programa con")) return iaImg;
+  if (t.includes("python")) return pythonImg;
+  return null;
 }
 
-export default DashboardAdmin;
+function CourseCard({ course }) {
+  if (!course) return null;
+
+  const title = course.title || "Curso sin título";
+  const description = course.description || course.result || "Sin descripción";
+  const group = course.group || course.category || "General";
+  const level = course.level || "";
+  const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements || "";
+  const instructor = course.instructor ? `Por ${course.instructor}` : "";
+  const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
+  const price = course.price != null ? `$${course.price}` : "";
+  const imgSrc = portadaDe(course);
+
+  return (
+    <div className="card bg-base-100 shadow-xl h-full flex flex-col">
+      {imgSrc && (
+        <figure>
+          <img
+            src={imgSrc}
+            alt={title}
+            className="w-full aspect-[16/9] object-contain bg-white"
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
+          />
+        </figure>
+      )}
+      <div className="card-body flex flex-col flex-1">
+        <h2 className="card-title leading-snug min-h-[3.5rem] items-start">{title}</h2>
+
+        <div className="flex flex-wrap gap-2 mb-2">
+          <span className="badge badge-primary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
+          {level && (
+            <span className="badge badge-secondary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">Nivel {level}</span>
+          )}
+        </div>
+
+        <p className="flex-1">{description}</p>
+
+        {requisito && (
+          <p className="text-sm mt-3 bg-base-200 p-2 rounded">
+            <span className="font-bold">Requisito: </span>
+            {requisito}
+          </p>
+        )}
+
+        {instructor && <p className="text-sm opacity-70 mt-2">{instructor}</p>}
+        {duration && <p className="text-sm mt-1">Duración: {duration}</p>}
+        {price && <p className="font-bold mt-1">{price}</p>}
+
+        <div className="card-actions justify-end mt-4">
+          <Link to={`/curso/${course.id}`} className="btn btn-primary">
+            Ver curso
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CourseCard;

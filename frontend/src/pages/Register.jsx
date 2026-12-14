@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sign_up } from "../api/api";
+
 function Register() {
   useEffect(() => { document.title = "Crear cuenta | SkillUp Campus"; }, []);
   const navigate = useNavigate();
@@ -17,15 +18,15 @@ function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault(); setError(""); setFieldError(""); setIsDuplicate(false);
     const emailNorm = email.trim().toLowerCase();
-    if (!name.trim()) { setFieldError("name"); setError("Escribi tu nombre."); return; }
-    if (!lastName.trim()) { setFieldError("lastName"); setError("Escribi tu apellido."); return; }
-    if (!emailNorm) { setFieldError("email"); setError("Ingresa tu correo electronico."); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) { setFieldError("email"); setError("Revisa el correo. Por ejemplo: nombre@ejemplo.com."); return; }
-    if (!password) { setFieldError("password"); setError("Ingresa tu contrasena."); return; }
-    if (password.length < 8) { setFieldError("password"); setError("La contrasena tiene que tener al menos 8 caracteres."); return; }
-    if (!confirm) { setFieldError("confirm"); setError("Confirma tu contrasena."); return; }
-    if (password !== confirm) { setFieldError("confirm"); setError("Las contrasenas no coinciden. Revisalas e intenta de nuevo."); return; }
-    if (!terms) { setFieldError("terms"); setError("Acepta los terminos y condiciones para seguir."); return; }
+    if (!name.trim()) { setFieldError("name"); setError("Escribí tu nombre."); return; }
+    if (!lastName.trim()) { setFieldError("lastName"); setError("Escribí tu apellido."); return; }
+    if (!emailNorm) { setFieldError("email"); setError("Ingresá tu correo electrónico."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) { setFieldError("email"); setError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
+    if (!password) { setFieldError("password"); setError("Ingresá tu contraseña."); return; }
+    if (password.length < 8) { setFieldError("password"); setError("La contraseña tiene que tener al menos 8 caracteres."); return; }
+    if (!confirm) { setFieldError("confirm"); setError("Confirmá tu contraseña."); return; }
+    if (password !== confirm) { setFieldError("confirm"); setError("Las contraseñas no coinciden. Revisalas e intentá de nuevo."); return; }
+    if (!terms) { setFieldError("terms"); setError("Aceptá los términos y condiciones para seguir."); return; }
     setLoading(true);
     try {
       await sign_up(name.trim() + " " + lastName.trim(), emailNorm, password);
@@ -33,20 +34,20 @@ function Register() {
     } catch (err) {
       setLoading(false);
       const msg = String(err.message || "").toLowerCase();
-      const isDup = err.status === 409 || (err.status === 400 && (msg.includes("ya esta registrado") || msg.includes("ya esta en uso") || msg.includes("duplicado") || msg.includes("en uso")));
+      const isDup = err.status === 409 || (err.status === 400 && (msg.includes("ya está registrado") || msg.includes("ya está en uso") || msg.includes("duplicado") || msg.includes("en uso")));
       if (isDup) {
         setIsDuplicate(true); setFieldError("email");
-        setError("Ese correo ya esta en uso. Inicia sesion o usa otro correo.");
+        setError("Ese correo ya está en uso. Iniciá sesión o usá otro correo.");
       } else {
-        setError("No pudimos crear tu cuenta en este momento. Volve a intentar en unos minutos.");
+        setError("No pudimos crear tu cuenta en este momento. Volvé a intentar en unos minutos.");
       }
     }
   };
   const inputStyle = (f) => fieldError === f ? { borderColor: "#B91C1C", borderWidth: "2px" } : {};
   return (
     <div className="p-6 max-w-md mx-auto">
-      <h1 className="text-3xl font-bold text-center">Crea tu cuenta</h1>
-      <p className="opacity-80 text-center mt-2">Empeza a aprender hoy.</p>
+      <h1 className="text-3xl font-bold text-center">Creá tu cuenta</h1>
+      <p className="opacity-80 text-center mt-2">Empezá a aprender hoy.</p>
       {error && (
         <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
           <span aria-hidden="true">⚠️</span>
@@ -58,19 +59,19 @@ function Register() {
         <input className="input input-bordered w-full mb-3" style={inputStyle("name")} value={name} onChange={(e)=>setName(e.target.value)} placeholder="Tu nombre" />
         <label className="text-sm font-bold">Apellido</label>
         <input className="input input-bordered w-full mb-3" style={inputStyle("lastName")} value={lastName} onChange={(e)=>setLastName(e.target.value)} placeholder="Tu apellido" />
-        <label className="text-sm font-bold">Correo electronico</label>
+        <label className="text-sm font-bold">Correo electrónico</label>
         <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="email" value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
-        <label className="text-sm font-bold">Contrasena</label>
+        <label className="text-sm font-bold">Contraseña</label>
         <input className="input input-bordered w-full mb-1" style={inputStyle("password")} type="password" value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" />
         <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres.</p>
-        <label className="text-sm font-bold">Confirmar contrasena</label>
-        <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>setConfirm(e.target.value)} placeholder="Repeti tu contrasena" />
+        <label className="text-sm font-bold">Confirmar contraseña</label>
+        <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>setConfirm(e.target.value)} placeholder="Repetí tu contraseña" />
         <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
           <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>setTerms(e.target.checked)} />
-          <span>Acepto terminos y condiciones</span>
+          <span>Acepto términos y condiciones.</span>
         </label>
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando..." : "Crear mi cuenta"}</button>
-        <p className="text-sm text-center mt-4">¿Ya tenes cuenta? <Link to="/login" className="link link-primary">Iniciar sesion</Link></p>
+        <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Iniciar sesión</Link></p>
       </form>
     </div>
   );

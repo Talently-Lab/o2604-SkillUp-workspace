@@ -88,8 +88,9 @@ async function request(path, options = {}) {
   let res;
   try {
     res = await fetch(`${API_URL}${path}`, {
+	  ...options,
       headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options,
+      
     });
   } catch {
     // Sin conexión
