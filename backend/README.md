@@ -63,3 +63,12 @@ API REST desarrollada con Node.js, Express 5 y PostgreSQL (`pg`) conectada a Sup
 
 ## Pruebas con Postman
 La colección actualizada con todos los endpoints se encuentra en la carpeta `../docs/api/`.
+
+## Despliegue en Producción (Semana 8)
+
+* **URL pública de la API (Render):** `https://onrender.com`
+* **Health check:** `GET https://onrender.com`
+* **Catálogo público:** `GET https://onrender.com`
+* **Sincronizar catálogo oficial de 6 cursos:**
+  ```bash
+  node src/utils/seedCourses.js
