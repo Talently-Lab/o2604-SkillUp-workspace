@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
-mport { getCourses } from "../api/api";
+import { getCourses } from "../api/api";
 // Fallback local: no depende de api.js, así no se rompe si api.js es el viejo
 function trackEvent(event, props = {}) {
   const payload = { event, ...props, at: new Date().toISOString() };
