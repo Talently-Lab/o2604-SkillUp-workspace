@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
+mport { getCourses } from "../api/api";
 // Fallback local: no depende de api.js, así no se rompe si api.js es el viejo
 function trackEvent(event, props = {}) {
   const payload = { event, ...props, at: new Date().toISOString() };
@@ -19,7 +20,7 @@ const CURSOS_MKTG = [
     group: "Ofimática y primeros pasos en datos",
     category: "Ofimática y primeros pasos en datos",
     level: "Inicial",
-    requirement: "Uso básico de computadora",
+    requirement: "Uso básico de computadora y archivos.",
   },
   {
     id: "mktg-python",
@@ -28,21 +29,21 @@ const CURSOS_MKTG = [
     group: "Inicio en programación",
     category: "Inicio en programación",
     level: "Inicial",
-    requirement: "",
+    requirement: "Uso básico de computadora y archivos. No requiere experiencia en programación.",
   },
   {
     id: "mktg-html",
     title: "Tu primera página web con HTML y CSS",
-    description: "Diseñá una página de presentación que se vea en celular y computadora",
+    description: "Diseñá una página de presentación que se vea en celular y computadora, con HTML y CSS.",
     group: "Inicio en programación",
     category: "Inicio en programación",
     level: "Inicial",
-    requirement: "",
+    requirement: "Uso básico de computadora. No requiere Python.",
   },
   {
     id: "mktg-asistente",
     title: "Tu primer asistente con Python e IA",
-    description: "Conectá Python con IA y creá un asistente para resumir textos e identificar pendientes.",
+    description: "Conectá Python con IA y creá un asistente para resumir textos e identificar pendientes. Requiere Python básico.",
     group: "Programación orientada a la IA",
     category: "Programación orientada a la IA",
     level: "Inicial con base de Python",
@@ -81,7 +82,7 @@ function Catalogo() {
 
   useEffect(() => {
     document.title = "Catálogo de cursos prácticos | SkillUp Campus";
-    fetch("http://localhost:3001/api/courses")
+    fetch(`${import.meta.env.VITE_API_URL}/courses`)
       .then((res) => res.json())
       .then((data) => {
         const list = Array.isArray(data) ? data : data.data || [];
