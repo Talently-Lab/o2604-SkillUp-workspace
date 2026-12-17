@@ -15,22 +15,30 @@ function Register() {
   const [fieldError, setFieldError] = useState("");
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+
   const handleSubmit = async (e) => {
-    e.preventDefault(); setError(""); setFieldError(""); setIsDuplicate(false);
+    e.preventDefault();
+    setError(""); setFieldError(""); setIsDuplicate(false);
     const emailNorm = email.trim().toLowerCase();
+    setEmail(emailNorm);
     if (!name.trim()) { setFieldError("name"); setError("Escribí tu nombre."); return; }
     if (!lastName.trim()) { setFieldError("lastName"); setError("Escribí tu apellido."); return; }
     if (!emailNorm) { setFieldError("email"); setError("Ingresá tu correo electrónico."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) { setFieldError("email"); setError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
     if (!password) { setFieldError("password"); setError("Ingresá tu contraseña."); return; }
     if (password.length < 8) { setFieldError("password"); setError("La contraseña tiene que tener al menos 8 caracteres."); return; }
+    if (!/[A-Z]/.test(password)) { setFieldError("password"); setError("La contraseña debe tener al menos una letra mayúscula."); return; }
+    if (!/[0-9]/.test(password)) { setFieldError("password"); setError("La contraseña debe tener al menos un número."); return; }
     if (!confirm) { setFieldError("confirm"); setError("Confirmá tu contraseña."); return; }
     if (password !== confirm) { setFieldError("confirm"); setError("Las contraseñas no coinciden. Revisalas e intentá de nuevo."); return; }
     if (!terms) { setFieldError("terms"); setError("Aceptá los términos y condiciones para seguir."); return; }
     setLoading(true);
     try {
       await sign_up(name.trim() + " " + lastName.trim(), emailNorm, password);
-      navigate("/login", { state: { justRegistered: true } });
+      setLoading(false);
+      setSuccess(true);
+      setError("");
     } catch (err) {
       setLoading(false);
       const msg = String(err.message || "").toLowerCase();
@@ -43,36 +51,50 @@ function Register() {
       }
     }
   };
+
   const inputStyle = (f) => fieldError === f ? { borderColor: "#B91C1C", borderWidth: "2px" } : {};
+
   return (
     <div className="p-6 max-w-md mx-auto">
       <h1 className="text-3xl font-bold text-center">Creá tu cuenta</h1>
       <p className="opacity-80 text-center mt-2">Empezá a aprender hoy.</p>
-      {error && (
+      {success ? (
+        <div role="alert" style={{ backgroundColor: "#ECFDF5", color: "#065F46", border: "1px solid #10B981", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
+          <span aria-hidden="true">✅</span>
+          <span>Tu cuenta ya está lista. Ahora podés iniciar sesión y elegir que querés aprender.</span>
+        </div>
+      ) : error && (
         <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
           <span aria-hidden="true">⚠️</span>
-          <span>{error} {isDuplicate && (<> <Link to={`/login?email=${encodeURIComponent(email.trim().toLowerCase())}`} className="link font-bold">Iniciar sesion</Link></>)}</span>
+          <span>{error} {isDuplicate && (<> <Link to={`/login?email=${encodeURIComponent(email.trim().toLowerCase())}`} className="link font-bold">Iniciar sesión</Link></>)}</span>
         </div>
       )}
-      <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-6">
-        <label className="text-sm font-bold">Nombre</label>
-        <input className="input input-bordered w-full mb-3" style={inputStyle("name")} value={name} onChange={(e)=>setName(e.target.value)} placeholder="Tu nombre" />
-        <label className="text-sm font-bold">Apellido</label>
-        <input className="input input-bordered w-full mb-3" style={inputStyle("lastName")} value={lastName} onChange={(e)=>setLastName(e.target.value)} placeholder="Tu apellido" />
-        <label className="text-sm font-bold">Correo electrónico</label>
-        <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="email" value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
-        <label className="text-sm font-bold">Contraseña</label>
-        <input className="input input-bordered w-full mb-1" style={inputStyle("password")} type="password" value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" />
-        <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres.</p>
-        <label className="text-sm font-bold">Confirmar contraseña</label>
-        <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>setConfirm(e.target.value)} placeholder="Repetí tu contraseña" />
-        <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
-          <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>setTerms(e.target.checked)} />
-          <span>Acepto términos y condiciones.</span>
-        </label>
-        <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando..." : "Crear mi cuenta"}</button>
-        <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Iniciar sesión</Link></p>
-      </form>
+      {success ? (
+        <div className="card bg-base-100 shadow p-6 mt-6 text-center">
+          <button type="button" className="btn btn-primary w-full" onClick={() => navigate("/login", { state: { justRegistered: true, email: email.trim().toLowerCase() } })}>Ir a iniciar sesion</button>
+          <p className="text-sm text-center mt-4"><Link to="/catalogo" className="link link-primary">Ver cursos</Link></p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="card bg-base-100 shadow p-6 mt-6">
+          <label className="text-sm font-bold">Nombre</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("name")} value={name} onChange={(e)=>{setName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu nombre" />
+          <label className="text-sm font-bold">Apellido</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("lastName")} value={lastName} onChange={(e)=>{setLastName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu apellido" />
+          <label className="text-sm font-bold">Correo electrónico</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="text" inputMode="email" autoComplete="email" value={email} onChange={(e)=>{setEmail(e.target.value); setFieldError(""); setError("");}} onBlur={(e)=>setEmail(e.target.value.trim().toLowerCase())} placeholder="nombre@ejemplo.com" />
+          <label className="text-sm font-bold">Contraseña</label>
+          <input className="input input-bordered w-full mb-1" style={inputStyle("password")} type="password" value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
+          <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayuscula y 1 numero.</p>
+          <label className="text-sm font-bold">Confirmar contraseña</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
+          <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
+            <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>{setTerms(e.target.checked); setFieldError(""); setError("");}} />
+            <span>Acepto términos y condiciones</span>
+          </label>
+          <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando..." : "Crear mi cuenta"}</button>
+          <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Iniciar sesión</Link></p>
+        </form>
+      )}
     </div>
   );
 }

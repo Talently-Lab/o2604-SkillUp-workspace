@@ -41,8 +41,11 @@ function Login() {
         else navigate(isAdmin ? "/admin-dashboard" : "/catalogo", { replace: true });
         return;
       }
-      if (err.status === 401 || err.status === 400) setError("No pudimos iniciar sesión con esos datos. Revisá el correo y la contraseña.");
-      else setError("No pudimos iniciar sesión en este momento. Volvé a intentar en unos minutos.");
+      if (err.status === 429) { setError("Esperá un momento para volver a ingresar."); }
+else if (err.status === 401 || err.status === 400) { setError("No pudimos iniciar sesión con esos datos. Revisá el correo y la contraseña."); }
+else {
+  setError("No pudimos iniciar sesión en este momento. Volvé a intentar en unos minutos.");
+      }
     }
   };
   return (

@@ -66,10 +66,10 @@ function DashboardUsuario() {
     return (
         <div className="p-6 max-w-6xl mx-auto">
             {/* H1 MKTG Semana 1 - Unico H1 */}
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-3xl font-bold text-center">
                 Tu espacio de aprendizaje
             </h1>
-            <p className="opacity-80 mt-2">
+            <p className="opacity-80 mt-2 text-center">
                 Hola {user?.name || "Estudiante"}, acá ves tus cursos y seguís aprendiendo a tu ritmo.
             </p>
 
@@ -83,7 +83,7 @@ function DashboardUsuario() {
               <div className="card bg-base-100 shadow p-8 mt-6 text-center max-w-2xl mx-auto">
                 {/* Punto 9 Marina: usar ilustración SVG del repo, sin texto, sin emoji */}
                 {/* Si el archivo es otro, cambiar solo el src. No usar este estado para ocultar error de carga. */}
-                <img src="/illustrations/empty-courses.svg" alt="" aria-hidden="true" className="w-40 h-40 mx-auto mb-4" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <img src="/illustrations/curso-no-disponible.svg" alt="" aria-hidden="true" className="w-40 h-40 mx-auto mb-4" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <h2 className="text-2xl font-bold">¿Qué te gustaría aprender a hacer?</h2>
                 <p className="opacity-80 mt-2">
                   Todavía no tenés cursos activos. Elegí un curso práctico y empezá hoy mismo: organizá tus ingresos y gastos con Excel, consultá tus ventas, creá tu primera página web o trabajá textos con IA.
@@ -109,7 +109,7 @@ function DashboardUsuario() {
                     {courses.map((c) => (
                         <Link key={c.id} to={`/curso/${c.id}`} className="card bg-base-100 shadow p-6 hover:shadow-lg">
                             <h3 className="text-xl font-bold">{c.title || "Curso"}</h3>
-                            <p className="opacity-80 text-sm mt-1">{c.description || c.category || "Segui aprendiendo a tu ritmo."}</p>
+                            <p className="opacity-80 text-sm mt-1">{c.description || c.category || "Seguí aprendiendo a tu ritmo."}</p>
                             <span className="link link-primary text-sm mt-3">Ver curso →</span>
                         </Link>
                     ))}
