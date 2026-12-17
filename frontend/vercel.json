@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://skillup-campus-api-1zqs.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
