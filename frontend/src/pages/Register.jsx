@@ -84,7 +84,7 @@ function Register() {
           <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="text" inputMode="email" autoComplete="email" value={email} onChange={(e)=>{setEmail(e.target.value); setFieldError(""); setError("");}} onBlur={(e)=>setEmail(e.target.value.trim().toLowerCase())} placeholder="nombre@ejemplo.com" />
           <label className="text-sm font-bold">Contraseña</label>
           <input className="input input-bordered w-full mb-1" style={inputStyle("password")} type="password" value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
-          <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayuscula y 1 numero.</p>
+          <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayúscula y 1 número.</p>
           <label className="text-sm font-bold">Confirmar contraseña</label>
           <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
           <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
