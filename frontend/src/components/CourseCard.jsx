@@ -6,6 +6,7 @@ import htmlImg from "../assets/primera_web_html_css.png";
 import iaImg from "../assets/programa_con_ayuda_ia.png";
 import asistenteImg from "../assets/asistente_python_ia.png";
 
+
 const portadas = {
   "mktg-excel": excelImg,
   "mktg-sql": sqlImg,
@@ -62,7 +63,7 @@ function CourseCard({ course }) {
         <div className="flex flex-wrap gap-2 mb-2">
           <span className="badge badge-primary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
           {level && (
-            <span className="badge badge-secondary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">Nivel {level}</span>
+            <span className="badge badge-secondary text-gray-900 font-semibold h-auto ...">Nivel {level}</span>
           )}
         </div>
 
