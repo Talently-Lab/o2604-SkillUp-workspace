@@ -10,6 +10,7 @@ function Login() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   useEffect(() => {
     document.title = "Acceder al campus | SkillUp Campus";
     const preEmail = searchParams.get("email");
@@ -58,7 +59,12 @@ else {
         <label className="text-sm font-bold">Correo electrónico</label>
         <input className="input input-bordered w-full mb-3" type="text" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
         <label className="text-sm font-bold">Contraseña</label>
-        <input className="input input-bordered w-full mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Tu contraseña" />
+        <div className="relative mb-4">
+  <input className="input input-bordered w-full pr-24" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Tu contraseña" />
+  <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>
+    {showPassword ? "Ocultar" : "Mostrar"}
+  </button>
+</div>
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Ingresando..." : "Ingresar"}</button>
         <p className="text-sm text-center mt-4">¿No tenés cuenta? <Link to="/register" className="link link-primary">Crear cuenta</Link></p>
       </form>
