@@ -13,13 +13,28 @@ const PORT = process.env.PORT || 3001;
 // ── Confiar en el reverse proxy de Render para leer la IP real en rateLimit ──
 app.set('trust proxy', 1);
 
-// ── CORS preparado para desarrollo local y dominios públicos (tolera "/" final) ──
-const allowedOrigins = process.env.FRONTEND_URL
-  ? process.env.FRONTEND_URL.split(',').map((url) => url.trim().replace(/\/+$/, ''))
-  : '*';
+// ── CORS preparado para desarrollo local, producción y previews (*.vercel.app) ──
+const configuredOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',')
+      .map((url) => url.trim().replace(/\/+$/, ''))
+      .filter((url) => url && url !== '*')
+  : [];
 
 app.use(cors({
-  origin: allowedOrigins,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    const isConfigured = configuredOrigins.includes(cleanOrigin);
+    const isVercelPreview = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(cleanOrigin);
+    const isLocalhost = /^http:\/\/localhost:\d+$/.test(cleanOrigin);
+
+    if (isConfigured || isVercelPreview || isLocalhost) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Origen no permitido por CORS: ${origin}`));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
