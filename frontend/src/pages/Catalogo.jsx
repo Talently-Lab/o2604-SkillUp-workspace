@@ -102,12 +102,12 @@ function Catalogo() {
     if (!loading) trackEvent("view_course_list", { categories: cat, nivel });
   }, [cat, nivel, loading]);
 
-  const cats = ["Todas", ...new Set(courses.map((c) => c.category || c.group || c.level || "General"))];
-
+const cats = ["Todas", "Ofimática y primeros pasos en datos", "Inicio en programación", "Programación orientada a la IA"];
+const catGrupo = { "Ofimática y primeros pasos en datos": "ofimatica", "Inicio en programación": "inicio", "Programación orientada a la IA": "ia" };
   const filtered = courses.filter((c) => {
-    const catValue = c.category || c.group || c.level || "General";
+    const catValue = grupoDe(c);
     const title = (c.title || "").toLowerCase();
-    return (cat === "Todas" || catValue === cat) && title.includes(q.toLowerCase());
+    return (cat === "Todas" || catValue === catGrupo[cat]) && title.includes(q.toLowerCase());
   });
 
   const grupoOfimatica = filtered.filter((c) => grupoDe(c) === "ofimatica");
