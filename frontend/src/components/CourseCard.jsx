@@ -39,7 +39,12 @@ function CourseCard({ course }) {
   const description = course.description || course.result || "Sin descripción";
   const group = course.group || course.category || "General";
   const level = course.level || "";
-  const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements || "";
+  const t = (course.title || "").toLowerCase();
+const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements ||
+  (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
+   t.includes("excel") ? "Uso básico de computadora y archivos." :
+   t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
+   t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
   const instructor = course.instructor ? `Por ${course.instructor}` : "";
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
   const price = course.price != null ? `$${course.price}` : "";

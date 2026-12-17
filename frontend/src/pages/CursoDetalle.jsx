@@ -130,7 +130,12 @@ function CursoDetalle() {
 
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
   const category = course.category || course.level || "General";
-
+  const t = (course.title || "").toLowerCase();
+  const requisito = course.requirement || course.requisito || course.prerequisite ||
+  (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
+   t.includes("excel") ? "Uso básico de computadora y archivos." :
+   t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
+   t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
   return (
     <div className="max-w-3xl mx-auto p-6">
       <Link to="/catalogo" className="link link-primary text-sm">← Volver al catálogo</Link>
@@ -151,6 +156,7 @@ function CursoDetalle() {
       <ul className="list-disc list-inside space-y-1 opacity-90">
         {duration && <li>Duración: {duration}</li>}
         {course.level && <li>Nivel: {course.level}</li>}
+		{requisito && <li>Requisitos: {requisito}</li>}
         <li>Ayuda de IA las 24 horas y respaldo humano.</li>
         <li>Acceso desde cualquier dispositivo.</li>
       </ul>
