@@ -7,7 +7,7 @@ function Footer() {
   return (
     <footer className="bg-neutral text-neutral-content p-6 mt-8">
       <div className="max-w-6xl mx-auto flex flex-wrap gap-4 justify-between">
-        <div><p className="font-bold">SkillUp Campus</p><p className="text-sm opacity-80">Cursos de Tecnología</p></div>
+        <div><p className="font-bold">SkillUp Campus</p><p className="text-sm opacity-80">Cursos de tecnología</p></div>
         <nav className="flex flex-wrap gap-4">
           <Link to="/">Inicio</Link>
           <Link to="/catalogo">Cursos</Link>

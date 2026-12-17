@@ -99,7 +99,7 @@ function DashboardUsuario() {
                         <div className="stat-title">Cursos Inscriptos</div>
                         <div className="stat-value">{enrolledCount}</div>
                         <div className="stat-desc">
-                            Tus inscripciones desde GET /api/enrollments/me.
+                            
                         </div>
                     </div>
                 </div>
