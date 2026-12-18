@@ -1,204 +1,109 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sign_up } from "../api/api";
-import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
 
 function Register() {
-
+  useEffect(() => { document.title = "Crear cuenta | SkillUp Campus"; }, []);
   const navigate = useNavigate();
-
   const [name, setName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [terms, setTerms] = useState(false);
+  const [error, setError] = useState("");
+  const [fieldError, setFieldError] = useState("");
+  const [isDuplicate, setIsDuplicate] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  // MKTG Semana 2 - Mensajes junto al dato que hay que corregir
-  const [nameError, setNameError] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [confirmError, setConfirmError] = useState("");
-  const [termsError, setTermsError] = useState("");
-  const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    // MKTG Semana 1 - Metatítulo Registro
-    document.title = "Crear cuenta | SkillUp Campus";
-  }, []);
-
-  // [Frontend] 2. Flujo de Autenticación | Evento: sign_up
-  const handleRegister = async () => {
-    setNameError(""); setEmailError(""); setPasswordError(""); setConfirmError(""); setTermsError(""); setMessage("");
-
-    // QA CP-LOGIN-09 - Normalizar correo a minúsculas
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!name) { setNameError("Escribí tu nombre."); return; }
-    if (!email) { setEmailError("Ingresá tu correo electrónico."); return; }
-    if (!normalizedEmail.includes("@") || !normalizedEmail.includes(".")) { setEmailError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
-    if (!password) { setPasswordError("Creá una contraseña."); return; }
-    if (!confirmPassword) { setConfirmError("Repetí tu contraseña."); return; }
-    if (password !== confirmPassword) { setConfirmError("Las contraseñas no coinciden. Revisalas e intentá de nuevo."); return; }
-    if (!terms) { setTermsError("Aceptá los términos y condiciones para seguir."); return; }
-
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(""); setFieldError(""); setIsDuplicate(false);
+    const emailNorm = email.trim().toLowerCase();
+    setEmail(emailNorm);
+    if (!name.trim()) { setFieldError("name"); setError("Ingresá tu nombre."); return; }
+    if (!lastName.trim()) { setFieldError("lastName"); setError("Ingresá tu apellido."); return; }
+    if (!emailNorm) { setFieldError("email"); setError("Ingresá tu correo electrónico."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) { setFieldError("email"); setError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
+    if (!password) { setFieldError("password"); setError("Ingresá tu contraseña."); return; }
+    if (password.length < 8) { setFieldError("password"); setError("Usá al menos 8 caracteres."); return; }
+    if (!/[A-Z]/.test(password)) { setFieldError("password"); setError("La contraseña debe tener al menos una letra mayúscula."); return; }
+    if (!/[0-9]/.test(password)) { setFieldError("password"); setError("La contraseña debe tener al menos un número."); return; }
+    if (!confirm) { setFieldError("confirm"); setError("Repetí tu contraseña para continuar."); return; }
+    if (password !== confirm) { setFieldError("confirm"); setError("Las contraseñas no coinciden. Revisá la confirmación."); return; }
+    if (!terms) { setFieldError("terms"); setError("Aceptá los términos y condiciones para seguir."); return; }
     setLoading(true);
     try {
-      // Intento real - POST /api/auth/register - Evento sign_up
-      await sign_up(name.trim(), normalizedEmail, password);
+      await sign_up(name.trim() + " " + lastName.trim(), emailNorm, password);
       setLoading(false);
       setSuccess(true);
-      setMessage("Tu cuenta ya está lista. Elegí qué querés aprender a hacer.");
+      setError("");
     } catch (err) {
       setLoading(false);
-      if (err.message === "NO_CONNECTION") {
-        // Fallback demo solo si backend no está corriendo
-        setSuccess(true);
-        setMessage("Tu cuenta ya está lista. Elegí qué querés aprender a hacer. (Modo demo: backend sin conexión)");
-        return;
-      }
-      if (err.status === 400) {
-        setEmailError("Ese correo ya está en uso. Iniciá sesión o usá otro correo.");
-        setMessage("Ese correo ya está en uso. Iniciá sesión o usá otro correo.");
+      const msg = String(err.message || "").toLowerCase();
+      const isDup = err.status === 409 || (err.status === 400 && (msg.includes("ya está registrado") || msg.includes("ya está en uso") || msg.includes("duplicado") || msg.includes("en uso")));
+      if (isDup) {
+        setIsDuplicate(true); setFieldError("email");
+        setError("Ese correo ya está en uso. Iniciá sesión o usá otro correo.");
       } else {
-        setMessage("No pudimos crear tu cuenta en este momento. Volvé a intentar en unos minutos.");
+        setError("No pudimos crear tu cuenta en este momento. Volvé a intentar en unos minutos.");
       }
     }
   };
 
-  // MKTG Semana 2 - Igual que Login: botón solo disabled mientras carga, para que el clic muestre los errores
-  const disabled = loading;
+  const inputStyle = (f) => fieldError === f ? { borderColor: "#B91C1C", borderWidth: "2px" } : {};
 
   return (
-    <div className="hero min-h-[85vh] bg-base-200">
-
-      <div className="card w-full max-w-md bg-base-100 shadow-xl">
-
-        <div className="card-body">
-
-          {/* H1 MKTG Semana 2 - Único H1, igual que Semana 1 */}
-          <h1 className="text-2xl font-bold text-center">
-            Creá tu cuenta en SkillUp Campus
-          </h1>
-
-          {/* Bajada MKTG Semana 2 */}
-          <p className="text-center text-sm opacity-80">
-            Elegí un curso y practicá con un proyecto que puedas usar en tu trabajo o en una tarea propia.
-          </p>
-
-          <label className="text-sm font-bold mt-2" htmlFor="reg-name">Nombre</label>
-          <input
-            id="reg-name"
-            type="text"
-            placeholder="Tu nombre"
-            className={`input input-bordered w-full text-left ${nameError ? "input-error" : ""}`}
-            value={name}
-            onChange={(e) => { setName(e.target.value); setNameError(""); }}
-          />
-          {nameError && <p className="text-error text-sm">{nameError}</p>}
-
-          <label className="text-sm font-bold mt-2" htmlFor="reg-email">Correo electrónico</label>
-          <input
-            id="reg-email"
-            type="email"
-            placeholder="tu@correo.com"
-            className={`input input-bordered w-full text-left ${emailError ? "input-error" : ""}`}
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); setEmailError(""); }}
-          />
-          {emailError && <p className="text-error text-sm">{emailError}</p>}
-
-          <label className="text-sm font-bold mt-2" htmlFor="reg-password">Contraseña</label>
-          <div className="relative">
-            <input
-              id="reg-password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Tu contraseña"
-              className={`input input-bordered w-full text-left pr-20 ${passwordError ? "input-error" : ""}`}
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setPasswordError(""); }}
-            />
-            <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
-              {showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            </button>
-          </div>
-          {passwordError && <p className="text-error text-sm">{passwordError}</p>}
-
-          <label className="text-sm font-bold mt-2" htmlFor="reg-confirm">Confirmar contraseña</label>
-          <div className="relative">
-            <input
-              id="reg-confirm"
-              type={showConfirm ? "text" : "password"}
-              placeholder="Repetí tu contraseña"
-              className={`input input-bordered w-full text-left pr-20 ${confirmError ? "input-error" : ""}`}
-              value={confirmPassword}
-              onChange={(e) => { setConfirmPassword(e.target.value); setConfirmError(""); }}
-            />
-            <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowConfirm(!showConfirm)}>
-              {showConfirm ? "Ocultar contraseña" : "Mostrar contraseña"}
-            </button>
-          </div>
-          {confirmError && <p className="text-error text-sm">{confirmError}</p>}
-
-          <label className="label cursor-pointer justify-start gap-3">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary"
-              checked={terms}
-              onChange={(e) => { setTerms(e.target.checked); setTermsError(""); }}
-            />
-            <span className="label-text">
-              Acepto términos y condiciones
-            </span>
-          </label>
-          {termsError && <p className="text-error text-sm">{termsError}</p>}
-
-          {message && (
-            <div className="su-alert exito" role="alert">
-  <IconExito />
-  <div className="su-alert-body">
-    <p className="su-alert-title">Tu cuenta ya está lista.</p>
-    <p>Ya podés iniciar sesión.</p>
-  </div>
-</div>
-          )}
-
-          {success ? (
-            <button className="btn btn-primary w-full" onClick={() => navigate("/catalogo")}>
-              Ver cursos
-            </button>
-          ) : (
-            <button
-              className="btn btn-primary w-full"
-              onClick={handleRegister}
-              disabled={disabled}
-            >
-              {loading ? (
-                <>
-                  <span className="loading loading-spinner loading-sm"></span>
-                  Creando tu cuenta...
-                </>
-              ) : (
-                "Crear mi cuenta"
-              )}
-            </button>
-          )}
-
-          <p className="text-center text-sm mt-2">
-            ¿Ya tenés cuenta?{" "}
-            <Link to="/login" className="link link-primary">
-              Ingresá
-            </Link>
-          </p>
-
+    <div className="p-6 max-w-md mx-auto">
+      <h1 className="text-3xl font-bold text-center">Creá tu cuenta en SkillUp Campus</h1>
+      <p className="opacity-80 text-center mt-2">Elegí un curso y practicá con un proyecto que puedas usar en tu trabajo o en una tarea propia.</p>
+      {success ? (
+        <div role="alert" style={{ backgroundColor: "#ECFDF5", color: "#065F46", border: "1px solid #10B981", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
+          <span aria-hidden="true">✅</span>
+          <span>Tu cuenta ya está lista. Ingresá para elegir tu primer curso.</span>
         </div>
-
-      </div>
-
+      ) : error && (
+        <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
+          <span aria-hidden="true">⚠</span>
+          <span>{error} {isDuplicate && (<> <Link to={`/login?email=${encodeURIComponent(email.trim().toLowerCase())}`} className="link font-bold">Iniciar sesión</Link></>)}</span>
+        </div>
+      )}
+      {success ? (
+        <div className="card bg-base-100 shadow p-6 mt-6 text-center">
+          <button type="button" className="btn btn-primary w-full" onClick={() => navigate("/login", { state: { justRegistered: true, email: email.trim().toLowerCase() } })}>Ingresar</button>
+          <p className="text-sm text-center mt-4"><Link to="/catalogo" className="link link-primary">Ver cursos</Link></p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="card bg-base-100 shadow p-6 mt-6">
+          <label className="text-sm font-bold">Nombre</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("name")} value={name} onChange={(e)=>{setName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu nombre" />
+          <label className="text-sm font-bold">Apellido</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("lastName")} value={lastName} onChange={(e)=>{setLastName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu apellido" />
+          <label className="text-sm font-bold">Correo electrónico</label>
+          <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="text" inputMode="email" autoComplete="email" value={email} onChange={(e)=>{setEmail(e.target.value); setFieldError(""); setError("");}} onBlur={(e)=>setEmail(e.target.value.trim().toLowerCase())} placeholder="nombre@ejemplo.com" />
+          <label className="text-sm font-bold">Contraseña</label>
+          <div className="relative mb-1">
+            <input className="input input-bordered w-full pr-24" style={inputStyle("password")} type={showPassword ? "text" : "password"} value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
+            <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>{showPassword ? "Ocultar" : "Mostrar"}</button>
+          </div>
+          <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayúscula y 1 número.</p>
+          <label className="text-sm font-bold">Repetí tu contraseña</label>
+          <div className="relative mb-3">
+            <input className="input input-bordered w-full pr-24" style={inputStyle("confirm")} type={showConfirm ? "text" : "password"} value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
+            <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? "Ocultar contraseña" : "Mostrar contraseña"}>{showConfirm ? "Ocultar" : "Mostrar"}</button>
+          </div>
+          <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
+            <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>{setTerms(e.target.checked); setFieldError(""); setError("");}} />
+            <span>Acepto términos y condiciones</span>
+          </label>
+          <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando tu cuenta…" : "Crear mi cuenta"}</button>
+          <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Ingresá</Link>.</p>
+        </form>
+      )}
     </div>
   );
 }
-
 export default Register;

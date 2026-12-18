@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
-import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
+import { getCourses } from "../api/api";
 
 function Home() {
     const [courses, setCourses] = useState([]);
@@ -12,7 +12,7 @@ function Home() {
 
         // CORREGIDO: Rodolfo backend es /api/courses, no /courses
         // Antes: http://localhost:3001/courses -> daba 404 / vacío
-        fetch("http://localhost:3001/api/courses")
+        fetch(`${import.meta.env.VITE_API_URL}/courses`)
             .then((res) => res.json())
             .then((data) => {
                 // Rodolfo puede devolver array directo o { data: [...] }
@@ -61,9 +61,9 @@ function Home() {
                     <picture className="w-full lg:w-1/2 order-2">
                         <source srcSet="/foto_estudio.webp" type="image/webp" />
                         <img
-                            src="/foto_estudio.jpg"
+                            src="/foto_estudio.webp"
                             alt="Estudiante aprendiendo en SkillUp Campus con su laptop y cuaderno"
-                            className="w-full rounded-3xl shadow-xl"
+                            className="w-full h-auto rounded-3xl shadow-xl object-contain"
                             loading="eager"
                             fetchPriority="high"
                         />
@@ -80,17 +80,17 @@ function Home() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                     <div className="card bg-base-100 shadow p-6">
                         <h3 className="text-xl font-bold mb-2">Para tus tareas de oficina</h3>
-                        <p className="opacity-80">Excel y SQL para organizar tu trabajo día a día.</p>
+                        <p className="opacity-80">Organizá ingresos y gastos con Excel o consultá datos de ventas con SQL.</p>
                         <Link to="/catalogo" className="btn btn-ghost mt-4">Ver cursos</Link>
                     </div>
                     <div className="card bg-base-100 shadow p-6">
                         <h3 className="text-xl font-bold mb-2">Para empezar a programar</h3>
-                        <p className="opacity-80">Python y HTML / CSS desde cero, paso a paso.</p>
+                        <p className="opacity-80">Creá un programa de gastos con Python o una página para presentar tu proyecto con HTML y CSS.</p>
                         <Link to="/catalogo" className="btn btn-ghost mt-4">Ver cursos</Link>
                     </div>
                     <div className="card bg-base-100 shadow p-6">
                         <h3 className="text-xl font-bold mb-2">Para crear tus primeros proyectos con IA</h3>
-                        <p className="opacity-80">Si ya tenés base de Python, avanzá hacia tus primeros proyectos con IA.</p>
+                        <p className="opacity-80">Si ya conocés las bases de Python, aprendé a revisar código con ayuda de IA o a crear un asistente para resumir textos e identificar pendientes.</p>
                         <Link to="/catalogo" className="btn btn-ghost mt-4">Ver cursos</Link>
                     </div>
                 </div>
@@ -103,7 +103,7 @@ function Home() {
                         Ayuda de IA las 24 horas y respaldo humano
                     </h2>
                     <p className="opacity-90">
-                        Tenés ayuda de IA las 24 horas en todos los cursos y el campus. Si no resuelve tu consulta, una persona te responde dentro de las 24 horas desde la derivación.
+                        Consultá tus dudas sobre las clases, las prácticas o el uso del campus. Contás con ayuda de IA las 24 horas en todos los cursos. Si no resuelve tu consulta, una persona te responde dentro de las 24 horas desde la derivación.
                     </p>
                 </div>
             </section>

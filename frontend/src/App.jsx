@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -11,10 +11,21 @@ import Admin from "./pages/Admin";
 import Register from "./pages/Register";
 
 import DashboardUsuario from "./pages/DashboardUsuario";
-import DashboardAdmin from "./pages/DashboardAdmin";
 import CursoDetalle from "./pages/CursoDetalle";
 
-import "./estilos/estados.css";
+function NotFound() {
+  return (
+    <div className="hero min-h-[60vh]">
+      <div className="hero-content text-center">
+        <div>
+          <h1 className="text-3xl font-bold">No encontramos esta página</h1>
+          <p className="py-4">Volvé al inicio para seguir navegando.</p>
+          <Link to="/" className="btn btn-primary">Ir al inicio</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function App() {
   return (
@@ -35,7 +46,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<DashboardUsuario />} />
           <Route path="/curso/:id" element={<CursoDetalle />} />
-          <Route path="/admin-dashboard" element={<DashboardAdmin />} />
+          <Route path="/admin-dashboard" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 

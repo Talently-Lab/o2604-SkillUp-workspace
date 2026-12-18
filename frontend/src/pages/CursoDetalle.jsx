@@ -1,30 +1,49 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
+import { enroll, getCourses, trackEvent, getToken, getMyEnrollments } from "../api/api";
 
-// Fallback local: no depende de api.js
-function trackEvent(event, props = {}) {
-  const payload = { event, ...props, at: new Date().toISOString() };
-  console.log("[SkillUp Event]", payload);
-  try {
-    const prev = JSON.parse(localStorage.getItem("skillup_events") || "[]");
-    prev.push(payload);
-    localStorage.setItem("skillup_events", JSON.stringify(prev.slice(-200)));
-  } catch {}
+import excelImg from "../assets/excel_desde_cero.png";
+import sqlImg from "../assets/sql_primeros_pasos.png";
+import pythonImg from "../assets/python_desde_cero.png";
+import htmlImg from "../assets/primera_web_html_css.png";
+import iaImg from "../assets/programa_con_ayuda_ia.png";
+import asistenteImg from "../assets/asistente_python_ia.png";
+
+function portadaDe(course) {
+  const t = (course?.title || "").toLowerCase();
+  if (t.includes("excel")) return excelImg;
+  if (t.includes("sql")) return sqlImg;
+  if (t.includes("asistente")) return asistenteImg;
+  if (t.includes("html")) return htmlImg;
+  if (t.includes("con ayuda de ia")) return iaImg;
+  if (t.includes("python")) return pythonImg;
+  return null;
 }
-async function enroll(course_id) {
-  const token = localStorage.getItem("token");
-  trackEvent("click_enroll", { course_id, logueado: token ? "si" : "no" });
-  const res = await fetch("http://localhost:3001/api/enrollments", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ course_id, courseId: course_id }),
-  });
-  let data = null; try { data = await res.json(); } catch {}
-  if (!res.ok) { const e = new Error(data?.message || "HTTP_" + res.status); e.status = res.status; throw e; }
-  trackEvent("enroll_success", { course_id });
-  return data;
+
+const DATOS_MARINA = [
+  { clave: "excel", title: "Excel desde cero para el trabajo", duration: "12 horas", durationHours: 12, instructor: "Laura Méndez" },
+  { clave: "sql", title: "Primeros pasos en análisis de datos con SQL", duration: "12 horas", durationHours: 12, instructor: "Martín Acosta" },
+  { clave: "python desde cero", title: "Python desde cero para resolver tareas", duration: "24 horas", durationHours: 24, instructor: "Nicolás Herrera" },
+  { clave: "html", title: "Tu primera página web con HTML y CSS", duration: "18 horas", durationHours: 18, instructor: "Lucía Fernández" },
+  { clave: "con ayuda de ia", title: "Programá con ayuda de IA", duration: "12 horas", durationHours: 12, instructor: "Santiago Molina" },
+  { clave: "asistente", title: "Tu primer asistente con Python e IA", duration: "16 horas", durationHours: 16, instructor: "Valentina" + " Ruiz" },  
+];
+
+function aplicarDatosMarina(c) {
+  if (!c) return c;
+  const t = (c.title || c.name || "").toLowerCase();
+  const d = DATOS_MARINA.find((x) => t.includes(x.clave));
+  return d ? { ...c, title: d.title, duration: d.duration, durationHours: d.durationHours, instructor: d.instructor } : c;
 }
+
+const CURSOS_MKTG = [
+  { id: "mktg-excel", title: "Excel desde cero para el trabajo", description: "Aprendé a organizar datos, usar fórmulas y crear tablas dinámicas y gráficos. Practicá con una planilla de ingresos y gastos desde cero.", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora" },
+  { id: "mktg-sql", title: "Primeros pasos en análisis de datos con SQL", description: "Consultá datos con SQL y respondé preguntas concretas de tu trabajo.", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora y archivos." },
+  { id: "mktg-python", title: "Python desde cero para resolver tareas", description: "Creá un programa de gastos y aprendé las bases de Python paso a paso.", category: "Inicio en programación", level: "Inicial", requirement: "" },
+  { id: "mktg-html", title: "Tu primera página web con HTML y CSS", description: "Diseñá una página de presentación que se vea en celular y computadora", category: "Inicio en programación", level: "Inicial", requirement: "" },
+  { id: "mktg-ia", title: "Programá con ayuda de IA", description: "Usá IA para planificar, escribir y revisar código en tus primeras tareas.", category: "Programación orientada a la IA", level: "Inicial", requirement: "Uso básico de computadora." },
+  { id: "mktg-asistente", title: "Tu primer asistente con Python e IA", description: "Conectá Python con IA y creá un asistente para resumir textos e identificar pendientes.", category: "Programación orientada a la IA", level: "Inicial con base de Python", requirement: "Variables, condiciones, listas, funciones y archivos en Python" },
+];
 
 function CursoDetalle() {
   const { id } = useParams();
@@ -33,116 +52,162 @@ function CursoDetalle() {
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [enrollMsg, setEnrollMsg] = useState("");
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupType, setPopupType] = useState("success");
+  const [already, setAlready] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/courses")
-      .then((res) => res.json())
+    let cancelled = false;
+    getCourses()
       .then((data) => {
+        if (cancelled) return;
         const list = Array.isArray(data) ? data : data.data || [];
-        const found = list.find((c) => String(c.id) === String(id));
-        setCourse(found || null);
+        let found = list.find((c) => String(c.id) === String(id));
+        if (!found) found = CURSOS_MKTG.find((c) => String(c.id) === String(id));
+        setCourse(aplicarDatosMarina(found) || null);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) {
+          const found = CURSOS_MKTG.find((c) => String(c.id) === String(id));
+          setCourse(aplicarDatosMarina(found) || null);
+          setLoading(false);
+        }
+      });
+    return () => { cancelled = true; };
   }, [id]);
 
-  // MKTG Semana 1 - Metatítulo dinámico por curso
   useEffect(() => {
-    if (course?.title) {
-      document.title = `${course.title} | SkillUp Campus`;
-    } else {
-      document.title = "Curso | SkillUp Campus";
-    }
+    if (!getToken()) return;
+    getMyEnrollments()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : (data?.data || data?.enrollments || []);
+        const ids = list.map((item) => String((item?.course || item?.Course || item)?.id ?? item?.course_id ?? ""));
+        setAlready(ids.includes(String(id)));
+      })
+      .catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
+    document.title = course?.title ? `${course.title} | SkillUp Campus` : "Curso | SkillUp Campus";
   }, [course]);
 
-  // [PO - Kit Data Analyst] view_course: cuando se abre el detalle y ya cargó el curso
-  // Props: course_id, categoria
   useEffect(() => {
-    if (course?.id) {
-      trackEvent("view_course", { course_id: String(course.id), categoria: course.category || course.group || "General" });
-    }
+    if (course?.id) trackEvent("view_course", { course_id: String(course.id), categoria: course.category || course.group || "General" });
   }, [course?.id]);
 
-  // [PO - Kit Data Analyst] click_enroll + enroll_success
-  // Si NO está logueado: manda click_enroll con logueado="no" y lo lleva a /register
-  // Si SÍ está logueado: manda click_enroll + enroll_success desde enroll() en api.js
   const handleEnroll = async () => {
-    const token = localStorage.getItem("token");
+    const token = getToken();
     if (!token) {
       trackEvent("click_enroll", { course_id: String(course.id), logueado: "no" });
-      navigate("/register");
+      navigate("/login", { state: { fromCourse: true, returnTo: `/curso/${course.id}` } });
       return;
     }
     setEnrolling(true);
     setEnrollMsg("");
     try {
       await enroll(course.id);
-      setEnrollMsg("¡Te inscribiste! Ya podés empezar este curso.");
+      setAlready(true);
+      setPopupType("success");
+      setShowPopup(true);
+      try { trackEvent("enroll_success", { course_id: String(course.id) }); } catch {}
     } catch (err) {
-      // NO hacemos navigate acá - si navegamos, el mensaje nunca se ve
-      // El usuario queda en el detalle y decide si va a Login
       if (err.status === 401) {
-        setEnrollMsg("Tu sesión venció. Iniciá sesión de nuevo y volvé a intentar inscribirte.");
-      } else if (err.status === 400) {
-        setEnrollMsg("Ya estás inscripto en este curso.");
-      } else if (err.status === 404) {
-        // Backend todavía no tiene POST /api/enrollments - es de Rodolfo/Mauricio, no tuyo
-        setEnrollMsg("La inscripción todavía no está habilitada en el backend (404). El evento click_enroll ya quedó guardado para el PM.");
+        setEnrollMsg("Tu sesión venció. Ingresá de nuevo para continuar.");
+      } else if (err.status === 409 || err.status === 400) {
+        setAlready(true);
+        setPopupType("already");
+        setShowPopup(true);
       } else {
-        setEnrollMsg("No pudimos inscribirte en este momento. Volvé a intentar en unos minutos.");
+        setEnrollMsg("No pudimos completar tu inscripción. Volvé a intentarlo.");
       }
     } finally {
       setEnrolling(false);
     }
   };
 
-  if (loading) return <div className="p-6 text-center">Cargando curso...</div>;
+  if (loading) return <div className="p-6 text-center">Cargando cursos…</div>;
   if (!course) return (
     <div className="p-6 text-center">
-      <h1 className="text-2xl font-bold">Curso no encontrado</h1>
-      <p className="opacity-80 mt-2">Ese curso no existe o todavía no está publicado.</p>
-      <Link to="/catalogo" className="btn btn-primary mt-4">Volver al catálogo</Link>
+      <h1 className="text-2xl font-bold">Este curso no está disponible.</h1>
+      <p className="opacity-80 mt-2">Podés elegir otro en el catálogo.</p>
+      <Link to="/catalogo" className="btn btn-primary mt-4">Ver cursos</Link>
     </div>
   );
 
+  const t = (course.title || "").toLowerCase();
+  const esExcel = t.includes("excel");
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
-  const category = course.category || course.level || "General";
+  const category = (course.group && course.group !== "General") ? course.group :
+    (course.category && course.category !== "General") ? course.category :
+    (t.includes("excel") || t.includes("sql")) ? "Ofimática y primeros pasos en datos" :
+    (t.includes("asistente") || t.includes("con ayuda de ia")) ? "Programación orientada a la IA" :
+    "Inicio en programación";
+  const requisito = course.requirement || course.requisito || course.prerequisite ||
+    (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
+     esExcel ? "Saber usar una computadora y archivos." :
+     t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
+     t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
+  const descripcion = esExcel
+    ? "Aprendé a organizar datos, usar fórmulas y crear tablas dinámicas y gráficos. Practicá con una planilla de ingresos y gastos desde cero."
+    : course.description;
 
   return (
     <div className="max-w-3xl mx-auto p-6">
       <Link to="/catalogo" className="link link-primary text-sm">← Volver al catálogo</Link>
-
       <span className="block text-xs uppercase tracking-widest text-secondary font-semibold mt-4">{category}</span>
-
-      {/* H1 MKTG Semana 1 - Único H1 = título del curso */}
-      <h1 className="text-4xl font-bold mt-2 mb-2">{course.title}</h1>
+      {portadaDe(course) && <img src={portadaDe(course)} alt={course.title} className="w-full aspect-[16/9] object-contain bg-white rounded-xl mt-4" />}
+      <h1 className="font-bold mt-2 mb-2 text-3xl leading-tight md:text-4xl">{course.title}</h1>
       {course.instructor && <p className="opacity-70">Por {course.instructor}</p>}
 
-      {/* H2 MKTG Semana 1 - Qué vas a aprender */}
+      {esExcel && <h2 className="text-2xl font-bold mt-8 mb-2">Organizá tus ingresos y gastos</h2>}
       <h2 className="text-2xl font-bold mt-8 mb-2">Qué vas a aprender</h2>
-      <p className="my-2">{course.description}</p>
+      <p className="my-2">{esExcel ? "Aprendé a ordenar datos y hacer cálculos en Excel mientras armás una planilla de ingresos y gastos." : descripcion}</p>
+      {esExcel && (
+        <>
+          <h2 className="text-2xl font-bold mt-8 mb-2">¿Qué vas a crear?</h2>
+          <p className="my-2">Una planilla para registrar ingresos y gastos. Vas a organizar la información por categorías, calcular totales con fórmulas y crear tablas dinámicas y gráficos.</p>
+        </>
+      )}
 
-      {/* H2 MKTG Semana 1 - Detalles del curso */}
       <h2 className="text-2xl font-bold mt-8 mb-2">Detalles del curso</h2>
       <ul className="list-disc list-inside space-y-1 opacity-90">
         {duration && <li>Duración: {duration}</li>}
         {course.level && <li>Nivel: {course.level}</li>}
-        <li>Ayuda de IA las 24 horas y respaldo humano.</li>
-        <li>Acceso desde cualquier dispositivo.</li>
+        {requisito && <li>¿Qué necesitás para empezar? {requisito}</li>}
+        <li>Podés navegar el campus desde una computadora o un celular.</li>
       </ul>
 
-      {/* H2 MKTG Semana 1 - Para quién es */}
-      <h2 className="text-2xl font-bold mt-8 mb-2">¿Para quién es este curso?</h2>
-      <p className="opacity-90">Para quienes quieren aprender a su ritmo, con cursos claros y acompañamiento real.</p>
-
       <div className="flex flex-col sm:flex-row gap-3 mt-8">
-        <button onClick={handleEnroll} disabled={enrolling} className="btn btn-primary flex-1">
-          {enrolling ? (<><span className="loading loading-spinner loading-sm"></span> Inscribiéndote...</>) : "Inscribirme"}
-        </button>
-        <Link to="/catalogo" className="btn btn-outline flex-1">Volver al catálogo</Link>
+        {already ? (
+          <Link to="/dashboard" className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>Ir a Mis cursos</Link>
+        ) : (
+          <button onClick={handleEnroll} disabled={enrolling} className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>
+            {enrolling ? (<><span className="loading loading-spinner loading-sm"></span> Confirmando tu inscripción…</>) : "Inscribirme"}
+          </button>
+        )}
+        <Link to="/catalogo" className="btn btn-outline flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>Volver al catálogo</Link>
       </div>
-      {enrollMsg && (<div className="alert alert-info mt-4"><span>{enrollMsg}</span>{enrollMsg.includes("sesión") && (<Link to="/login" className="link link-primary ml-2">Ir a Login</Link>)}</div>)}
-      <p className="text-sm mt-4 opacity-70">Creá tu cuenta para inscribirte y empezar a aprender.</p>
+      {already && <p className="text-sm mt-4 opacity-70">Este curso ya está en Mis cursos. Podés abrirlo desde ahí.</p>}
+      {enrollMsg && (<div className="su-alert su-alert-info mt-4" role="alert"><span>{enrollMsg}</span>{enrollMsg.includes("sesión") && (<Link to="/login" className="link link-primary ml-2">Ingresar</Link>)}</div>)}
+      {!already && <p className="text-sm mt-4 opacity-70">{getToken() ? "Podés inscribirte desde esta página." : "Ingresá a tu cuenta para inscribirte en este curso."}</p>}
+
+      {showPopup && (
+        <div className="modal modal-open" role="dialog" aria-modal="true" aria-label="Inscripción exitosa">
+          <div className="modal-box">
+            <h3 className="font-bold text-2xl">{popupType === "already" ? "Este curso ya está en Mis cursos" : "¡Inscripción exitosa!"}</h3>
+            <p className="py-4 opacity-90">
+              {popupType === "already"
+                ? "Este curso ya está en Mis cursos. Podés abrirlo desde ahí."
+                : `Te inscribiste en «${course.title}». Podés acceder desde Mis cursos.`}
+            </p>
+            <div className="modal-action flex flex-col sm:flex-row gap-3">
+              <Link to="/dashboard" className="btn btn-primary w-full sm:w-auto">Ir a Mis cursos</Link>
+              <button onClick={() => setShowPopup(false)} className="btn btn-outline w-full sm:w-auto">Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
