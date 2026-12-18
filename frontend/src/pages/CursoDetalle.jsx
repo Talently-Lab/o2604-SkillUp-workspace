@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { enroll, getCourses, trackEvent, getToken } from "../api/api";
+import { enroll, getCourses, trackEvent, getToken, getMyEnrollments } from "../api/api";
 
 import excelImg from "../assets/excel_desde_cero.png";
 import sqlImg from "../assets/sql_primeros_pasos.png";
@@ -35,7 +35,8 @@ function CursoDetalle() {
   const [enrolling, setEnrolling] = useState(false);
   const [enrollMsg, setEnrollMsg] = useState("");
   const [showPopup, setShowPopup] = useState(false);
-  const [popupType, setPopupType] = useState("success"); // success | already | error
+  const [popupType, setPopupType] = useState("success");
+  const [already, setAlready] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,29 +59,27 @@ function CursoDetalle() {
     return () => { cancelled = true; };
   }, [id]);
 
-  // MKTG Semana 1 - Metatítulo dinámico por curso
   useEffect(() => {
-    if (course?.title) {
-      document.title = `${course.title} | SkillUp Campus`;
-    } else {
-      document.title = "Curso | SkillUp Campus";
-    }
+    if (!getToken()) return;
+    getMyEnrollments()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : (data?.data || data?.enrollments || []);
+        const ids = list.map((item) => String((item?.course || item?.Course || item)?.id ?? item?.course_id ?? ""));
+        setAlready(ids.includes(String(id)));
+      })
+      .catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
+    document.title = course?.title ? `${course.title} | SkillUp Campus` : "Curso | SkillUp Campus";
   }, [course]);
 
-  // [PO - Kit Data Analyst] view_course: cuando se abre el detalle y ya cargó el curso
-  // Props: course_id, categoria
   useEffect(() => {
     if (course?.id) {
       trackEvent("view_course", { course_id: String(course.id), categoria: course.category || course.group || "General" });
     }
   }, [course?.id]);
 
-  // [PO - Kit Data Analyst] click_enroll + enroll_success
-  // Semana 5 / QA CP-INS-24: si ESTA logueado, nunca mandar a /register.
-  // Antes pasaba porque Login demo guardaba el token adentro de "user"
-  // y aca se buscaba localStorage.getItem("token") -> null.
-  // Ahora la sesion es unica (saveSession en api.js) y getToken() la lee igual en todos lados.
-  // Si NO esta logueado: va a /login, que es donde un usuario existente tiene que entrar.
   const handleEnroll = async () => {
     const token = getToken();
     if (!token) {
@@ -92,25 +91,19 @@ function CursoDetalle() {
     setEnrollMsg("");
     try {
       await enroll(course.id);
+      setAlready(true);
       setPopupType("success");
       setEnrollMsg("¡Te inscribiste! Ya podés empezar este curso.");
       setShowPopup(true);
       try { trackEvent("enroll_success", { course_id: String(course.id) }); } catch {}
     } catch (err) {
-      // NO hacemos navigate acá - si navegamos, el mensaje nunca se ve
-      // El usuario queda en el detalle y decide si va a Login
       if (err.status === 401) {
         setEnrollMsg("Tu sesión venció. Iniciá sesión de nuevo y volvé a intentar inscribirte.");
       } else if (err.status === 409 || err.status === 400) {
-        // Semana 5 Backend: duplicado -> 409 (CP-API-025 ya lo da bien).
-        // 400 se deja tambien porque en la consigna vieja se hablaba de 400.
-        // Un solo mensaje, sin navegar, para que el usuario lo vea y vaya a Mi campus.
+        setAlready(true);
         setPopupType("already");
         setEnrollMsg("Ya estás inscripto en este curso. Podés verlo en Mi campus.");
         setShowPopup(true);
-      } else if (err.status === 404) {
-        // Backend todavía no tiene POST /api/enrollments - es de Rodolfo/Mauricio, no tuyo
-        setEnrollMsg("No pudimos inscribirte en este momento. Volvé a intentar en unos minutos.");
       } else {
         setEnrollMsg("No pudimos inscribirte en este momento. Volvé a intentar en unos minutos.");
       }
@@ -128,59 +121,55 @@ function CursoDetalle() {
     </div>
   );
 
-  const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
-  const category = course.category || course.level || "General";
   const t = (course.title || "").toLowerCase();
+  const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
+  const category = (course.group && course.group !== "General") ? course.group :
+    (course.category && course.category !== "General") ? course.category :
+    (t.includes("excel") || t.includes("sql")) ? "Ofimática y primeros pasos en datos" :
+    (t.includes("asistente") || t.includes("con ayuda de ia")) ? "Programación orientada a la IA" :
+    "Inicio en programación";
   const requisito = course.requirement || course.requisito || course.prerequisite ||
-  (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
-   t.includes("excel") ? "Uso básico de computadora y archivos." :
-   t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
-   t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
+    (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
+     t.includes("excel") ? "Uso básico de computadora y archivos." :
+     t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
+     t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
+
   return (
     <div className="max-w-3xl mx-auto p-6">
       <Link to="/catalogo" className="link link-primary text-sm">← Volver al catálogo</Link>
-
       <span className="block text-xs uppercase tracking-widest text-secondary font-semibold mt-4">{category}</span>
-
-      {/* H1 MKTG Semana 1 - Único H1 = título del curso */}
-	  {portadaDe(course) && <img src={portadaDe(course)} alt={course.title} className="w-full aspect-[16/9] object-contain bg-white rounded-xl mt-4" />}
+      {portadaDe(course) && <img src={portadaDe(course)} alt={course.title} className="w-full aspect-[16/9] object-contain bg-white rounded-xl mt-4" />}
       <h1 className="font-bold mt-2 mb-2 text-[30px] leading-tight md:text-[40px]">{course.title}</h1>
       {course.instructor && <p className="opacity-70">Por {course.instructor}</p>}
 
-      {/* H2 MKTG Semana 1 - Qué vas a aprender */}
       <h2 className="text-2xl font-bold mt-8 mb-2">Qué vas a aprender</h2>
       <p className="my-2">{course.description}</p>
 
-      {/* H2 MKTG Semana 1 - Detalles del curso */}
       <h2 className="text-2xl font-bold mt-8 mb-2">Detalles del curso</h2>
       <ul className="list-disc list-inside space-y-1 opacity-90">
         {duration && <li>Duración: {duration}</li>}
         {course.level && <li>Nivel: {course.level}</li>}
-		{requisito && <li>Requisitos: {requisito}</li>}
+        {requisito && <li>Requisitos: {requisito}</li>}
         <li>Ayuda de IA las 24 horas y respaldo humano.</li>
         <li>Acceso desde cualquier dispositivo.</li>
       </ul>
 
-      {/* H2 MKTG Semana 1 - Para quién es */}
       <h2 className="text-2xl font-bold mt-8 mb-2">¿Para quién es este curso?</h2>
       <p className="opacity-90">Para quienes quieren aprender a su ritmo, con cursos claros y acompañamiento real.</p>
 
       <div className="flex flex-col sm:flex-row gap-3 mt-8">
-        <button onClick={handleEnroll} disabled={enrolling} className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>
-          {enrolling ? (<><span className="loading loading-spinner loading-sm"></span> Inscribiéndote...</>) : "Inscribirme"}
+        <button onClick={handleEnroll} disabled={enrolling || already} className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>
+          {enrolling ? (<><span className="loading loading-spinner loading-sm"></span> Confirmando tu inscripción…</>) : already ? "Ya estás inscripto" : "Inscribirme"}
         </button>
         <Link to="/catalogo" className="btn btn-outline flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>Volver al catálogo</Link>
       </div>
       {enrollMsg && (<div className="su-alert su-alert-info mt-4" role="alert"><span>{enrollMsg}</span>{enrollMsg.includes("sesión") && (<Link to="/login" className="link link-primary ml-2">Ir a Login</Link>)}{enrollMsg.includes("Ya estás inscripto") && (<Link to="/dashboard" className="link link-primary ml-2">Ir a Mi campus</Link>)}</div>)}
       <p className="text-sm mt-4 opacity-70">{getToken() ? "Ya estás logueado, podés inscribirte y empezar a aprender." : "Creá tu cuenta para inscribirte y empezar a aprender."}</p>
 
-      {/* Punto 19 Marina: pop-up de inscripción exitosa — no solo alert inline */}
       {showPopup && (
         <div className="modal modal-open" role="dialog" aria-modal="true" aria-label="Inscripción exitosa">
           <div className="modal-box">
-            <h3 className="font-bold text-2xl">
-              {popupType === "already" ? "Ya estás inscripto" : "¡Te inscribiste!"}
-            </h3>
+            <h3 className="font-bold text-2xl">{popupType === "already" ? "Ya estás inscripto" : "¡Te inscribiste!"}</h3>
             <p className="py-4 opacity-90">
               {popupType === "already"
                 ? `Ya estás inscripto en ${course.title}. Podés verlo en Mi campus.`

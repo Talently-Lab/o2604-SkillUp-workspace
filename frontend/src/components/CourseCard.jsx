@@ -6,7 +6,6 @@ import htmlImg from "../assets/primera_web_html_css.png";
 import iaImg from "../assets/programa_con_ayuda_ia.png";
 import asistenteImg from "../assets/asistente_python_ia.png";
 
-
 const portadas = {
   "mktg-excel": excelImg,
   "mktg-sql": sqlImg,
@@ -16,8 +15,6 @@ const portadas = {
   "mktg-asistente": asistenteImg,
 };
 
-// Fallback por título: si el back manda id numérico (1,2,3) o slug distinto,
-// igual encontramos la portada por el título. Si no hay, no rompemos la card.
 function portadaDe(course) {
   if (!course) return null;
   if (portadas[course.id]) return portadas[course.id];
@@ -35,16 +32,20 @@ function portadaDe(course) {
 function CourseCard({ course }) {
   if (!course) return null;
 
+  const t = (course.title || "").toLowerCase();
   const title = course.title || "Curso sin título";
   const description = course.description || course.result || "Sin descripción";
-  const group = course.group || course.category || "General";
-  const level = course.level || "";
-  const t = (course.title || "").toLowerCase();
-const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements ||
-  (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
-   t.includes("excel") ? "Uso básico de computadora y archivos." :
-   t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
-   t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
+  const group = (course.group && course.group !== "General") ? course.group :
+    (course.category && course.category !== "General") ? course.category :
+    (t.includes("excel") || t.includes("sql")) ? "Ofimática y primeros pasos en datos" :
+    (t.includes("asistente") || t.includes("con ayuda de ia")) ? "Programación orientada a la IA" :
+    "Inicio en programación";
+  const level = t.includes("asistente") ? "Inicial con base de Python" : (course.level || "");
+  const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements ||
+    (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
+     t.includes("excel") ? "Uso básico de computadora y archivos." :
+     t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
+     t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
   const instructor = course.instructor ? `Por ${course.instructor}` : "";
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
   const price = course.price != null ? `$${course.price}` : "";
@@ -66,9 +67,9 @@ const requisito = course.requirement || course.requisito || course.prerequisite 
         <h2 className="card-title leading-snug min-h-[3.5rem] items-start">{title}</h2>
 
         <div className="flex flex-wrap gap-2 mb-2">
-          <span className="badge badge-primary h-auto min-h- whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
+          <span className="badge badge-primary h-auto whitespace-normal text-left leading-snug py-1 px-2 max-w-full break-words items-start">{group}</span>
           {level && (
-            <span className="badge badge-secondary text-gray-900 font-semibold h-auto ...">Nivel {level}</span>
+            <span className="badge badge-secondary text-gray-900 font-semibold h-auto whitespace-normal text-left leading-snug py-1 px-2">Nivel {level}</span>
           )}
         </div>
 
