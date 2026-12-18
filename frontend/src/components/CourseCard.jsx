@@ -43,9 +43,11 @@ function CourseCard({ course }) {
   const level = t.includes("asistente") ? "Inicial con base de Python" : (course.level || "");
   const requisito = course.requirement || course.requisito || course.prerequisite || course.requirements ||
     (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
+     t.includes("con ayuda de ia") ? "Tener conocimientos básicos de Python: usar variables, condiciones, listas y funciones, y leer y guardar archivos." :
      t.includes("excel") ? "Uso básico de computadora y archivos." :
      t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
-     t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
+     t.includes("html") ? "Uso básico de computadora. No requiere Python." :
+     t.includes("python") ? "Uso básico de computadora y archivos. No requiere experiencia previa en programación." : "");
   const instructor = course.instructor ? `Por ${course.instructor}` : "";
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
   const price = course.price != null ? `$${course.price}` : "";
