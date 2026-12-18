@@ -15,15 +15,33 @@ function portadaDe(course) {
   if (t.includes("sql")) return sqlImg;
   if (t.includes("asistente")) return asistenteImg;
   if (t.includes("html")) return htmlImg;
-  if (t.includes("program")) return iaImg;
+  if (t.includes("con ayuda de ia")) return iaImg;
   if (t.includes("python")) return pythonImg;
   return null;
 }
 
+const DATOS_MARINA = [
+  { clave: "excel", title: "Excel desde cero para el trabajo", duration: "12 horas", durationHours: 12, instructor: "Laura Méndez" },
+  { clave: "sql", title: "Primeros pasos en análisis de datos con SQL", duration: "12 horas", durationHours: 12, instructor: "Martín Acosta" },
+  { clave: "python desde cero", title: "Python desde cero para resolver tareas", duration: "24 horas", durationHours: 24, instructor: "Nicolás Herrera" },
+  { clave: "html", title: "Tu primera página web con HTML y CSS", duration: "18 horas", durationHours: 18, instructor: "Lucía Fernández" },
+  { clave: "con ayuda de ia", title: "Programá con ayuda de IA", duration: "12 horas", durationHours: 12, instructor: "Santiago Molina" },
+  { clave: "asistente", title: "Tu primer asistente con Python e IA", duration: "16 horas", durationHours: 16, instructor: "【entity-Valentina Ruiz¦canonical_name=Valentina Ruiz】" },
+];
+
+function aplicarDatosMarina(c) {
+  if (!c) return c;
+  const t = (c.title || c.name || "").toLowerCase();
+  const d = DATOS_MARINA.find((x) => t.includes(x.clave));
+  return d ? { ...c, title: d.title, duration: d.duration, durationHours: d.durationHours, instructor: d.instructor } : c;
+}
+
 const CURSOS_MKTG = [
   { id: "mktg-excel", title: "Excel desde cero para el trabajo", description: "Aprendé a organizar datos, usar fórmulas y crear tablas dinámicas y gráficos. Practicá con una planilla de ingresos y gastos desde cero.", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora" },
+  { id: "mktg-sql", title: "Primeros pasos en análisis de datos con SQL", description: "Consultá datos con SQL y respondé preguntas concretas de tu trabajo.", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora y archivos." },
   { id: "mktg-python", title: "Python desde cero para resolver tareas", description: "Creá un programa de gastos y aprendé las bases de Python paso a paso.", category: "Inicio en programación", level: "Inicial", requirement: "" },
   { id: "mktg-html", title: "Tu primera página web con HTML y CSS", description: "Diseñá una página de presentación que se vea en celular y computadora", category: "Inicio en programación", level: "Inicial", requirement: "" },
+  { id: "mktg-ia", title: "Programá con ayuda de IA", description: "Usá IA para planificar, escribir y revisar código en tus primeras tareas.", category: "Programación orientada a la IA", level: "Inicial", requirement: "Uso básico de computadora." },
   { id: "mktg-asistente", title: "Tu primer asistente con Python e IA", description: "Conectá Python con IA y creá un asistente para resumir textos e identificar pendientes.", category: "Programación orientada a la IA", level: "Inicial con base de Python", requirement: "Variables, condiciones, listas, funciones y archivos en Python" },
 ];
 
@@ -46,13 +64,13 @@ function CursoDetalle() {
         const list = Array.isArray(data) ? data : data.data || [];
         let found = list.find((c) => String(c.id) === String(id));
         if (!found) found = CURSOS_MKTG.find((c) => String(c.id) === String(id));
-        setCourse(found || null);
+        setCourse(aplicarDatosMarina(found) || null);
         setLoading(false);
       })
       .catch(() => {
         if (!cancelled) {
           const found = CURSOS_MKTG.find((c) => String(c.id) === String(id));
-          setCourse(found || null);
+          setCourse(aplicarDatosMarina(found) || null);
           setLoading(false);
         }
       });
@@ -75,9 +93,7 @@ function CursoDetalle() {
   }, [course]);
 
   useEffect(() => {
-    if (course?.id) {
-      trackEvent("view_course", { course_id: String(course.id), categoria: course.category || course.group || "General" });
-    }
+    if (course?.id) trackEvent("view_course", { course_id: String(course.id), categoria: course.category || course.group || "General" });
   }, [course?.id]);
 
   const handleEnroll = async () => {
@@ -93,7 +109,6 @@ function CursoDetalle() {
       await enroll(course.id);
       setAlready(true);
       setPopupType("success");
-      setEnrollMsg("");
       setShowPopup(true);
       try { trackEvent("enroll_success", { course_id: String(course.id) }); } catch {}
     } catch (err) {
@@ -102,7 +117,6 @@ function CursoDetalle() {
       } else if (err.status === 409 || err.status === 400) {
         setAlready(true);
         setPopupType("already");
-        setEnrollMsg("");
         setShowPopup(true);
       } else {
         setEnrollMsg("No pudimos completar tu inscripción. Volvé a intentarlo.");
@@ -143,7 +157,7 @@ function CursoDetalle() {
       <Link to="/catalogo" className="link link-primary text-sm">← Volver al catálogo</Link>
       <span className="block text-xs uppercase tracking-widest text-secondary font-semibold mt-4">{category}</span>
       {portadaDe(course) && <img src={portadaDe(course)} alt={course.title} className="w-full aspect-[16/9] object-contain bg-white rounded-xl mt-4" />}
-      <h1 className="font-bold mt-2 mb-2 text- leading-tight md:text-">{course.title}</h1>
+      <h1 className="font-bold mt-2 mb-2 text-3xl leading-tight md:text-4xl">{course.title}</h1>
       {course.instructor && <p className="opacity-70">Por {course.instructor}</p>}
 
       {esExcel && <h2 className="text-2xl font-bold mt-8 mb-2">Organizá tus ingresos y gastos</h2>}
