@@ -26,7 +26,7 @@ const DATOS_MARINA = [
   { clave: "python desde cero", title: "Python desde cero para resolver tareas", duration: "24 horas", durationHours: 24, instructor: "Nicolás Herrera" },
   { clave: "html", title: "Tu primera página web con HTML y CSS", duration: "18 horas", durationHours: 18, instructor: "Lucía Fernández" },
   { clave: "con ayuda de ia", title: "Programá con ayuda de IA", duration: "12 horas", durationHours: 12, instructor: "Santiago Molina" },
-  { clave: "asistente", title: "Tu primer asistente con Python e IA", duration: "16 horas", durationHours: 16, instructor: "instructor: "Valentina" + " Ruiz"" },
+  { clave: "asistente", title: "Tu primer asistente con Python e IA", duration: "16 horas", durationHours: 16, instructor: "Valentina" + " Ruiz" },  
 ];
 
 function aplicarDatosMarina(c) {
