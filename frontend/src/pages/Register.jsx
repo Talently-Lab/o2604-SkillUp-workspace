@@ -16,6 +16,8 @@ function Register() {
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -83,10 +85,16 @@ function Register() {
           <label className="text-sm font-bold">Correo electrónico</label>
           <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="text" inputMode="email" autoComplete="email" value={email} onChange={(e)=>{setEmail(e.target.value); setFieldError(""); setError("");}} onBlur={(e)=>setEmail(e.target.value.trim().toLowerCase())} placeholder="nombre@ejemplo.com" />
           <label className="text-sm font-bold">Contraseña</label>
-          <input className="input input-bordered w-full mb-1" style={inputStyle("password")} type="password" value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
+          <div className="relative mb-1">
+            <input className="input input-bordered w-full pr-24" style={inputStyle("password")} type={showPassword ? "text" : "password"} value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
+            <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>{showPassword ? "Ocultar" : "Mostrar"}</button>
+          </div>
           <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayúscula y 1 número.</p>
           <label className="text-sm font-bold">Repetí tu contraseña</label>
-          <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
+          <div className="relative mb-3">
+            <input className="input input-bordered w-full pr-24" style={inputStyle("confirm")} type={showConfirm ? "text" : "password"} value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
+            <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? "Ocultar contraseña" : "Mostrar contraseña"}>{showConfirm ? "Ocultar" : "Mostrar"}</button>
+          </div>
           <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
             <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>{setTerms(e.target.checked); setFieldError(""); setError("");}} />
             <span>Acepto términos y condiciones</span>
