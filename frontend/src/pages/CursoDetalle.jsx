@@ -21,7 +21,7 @@ function portadaDe(course) {
 }
 
 const CURSOS_MKTG = [
-  { id: "mktg-excel", title: "Excel desde cero para el trabajo", description: "Armá una planilla de ingresos y gastos con fórmulas y gráficos. Empezá desde cero.", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora" },
+  { id: "mktg-excel", title: "Excel desde cero para el trabajo", description: "Aprendé a organizar datos, usar fórmulas y crear tablas dinámicas y gráficos. Practicá con una planilla de ingresos y gastos desde cero.", category: "Ofimática y primeros pasos en datos", level: "Inicial", requirement: "Uso básico de computadora" },
   { id: "mktg-python", title: "Python desde cero para resolver tareas", description: "Creá un programa de gastos y aprendé las bases de Python paso a paso.", category: "Inicio en programación", level: "Inicial", requirement: "" },
   { id: "mktg-html", title: "Tu primera página web con HTML y CSS", description: "Diseñá una página de presentación que se vea en celular y computadora", category: "Inicio en programación", level: "Inicial", requirement: "" },
   { id: "mktg-asistente", title: "Tu primer asistente con Python e IA", description: "Conectá Python con IA y creá un asistente para resumir textos e identificar pendientes.", category: "Programación orientada a la IA", level: "Inicial con base de Python", requirement: "Variables, condiciones, listas, funciones y archivos en Python" },
@@ -84,7 +84,7 @@ function CursoDetalle() {
     const token = getToken();
     if (!token) {
       trackEvent("click_enroll", { course_id: String(course.id), logueado: "no" });
-      navigate("/login");
+      navigate("/login", { state: { fromCourse: true, returnTo: `/curso/${course.id}` } });
       return;
     }
     setEnrolling(true);
@@ -93,35 +93,36 @@ function CursoDetalle() {
       await enroll(course.id);
       setAlready(true);
       setPopupType("success");
-      setEnrollMsg("¡Te inscribiste! Ya podés empezar este curso.");
+      setEnrollMsg("");
       setShowPopup(true);
       try { trackEvent("enroll_success", { course_id: String(course.id) }); } catch {}
     } catch (err) {
       if (err.status === 401) {
-        setEnrollMsg("Tu sesión venció. Iniciá sesión de nuevo y volvé a intentar inscribirte.");
+        setEnrollMsg("Tu sesión venció. Ingresá de nuevo para continuar.");
       } else if (err.status === 409 || err.status === 400) {
         setAlready(true);
         setPopupType("already");
-        setEnrollMsg("Ya estás inscripto en este curso. Podés verlo en Mi campus.");
+        setEnrollMsg("");
         setShowPopup(true);
       } else {
-        setEnrollMsg("No pudimos inscribirte en este momento. Volvé a intentar en unos minutos.");
+        setEnrollMsg("No pudimos completar tu inscripción. Volvé a intentarlo.");
       }
     } finally {
       setEnrolling(false);
     }
   };
 
-  if (loading) return <div className="p-6 text-center">Cargando curso...</div>;
+  if (loading) return <div className="p-6 text-center">Cargando cursos…</div>;
   if (!course) return (
     <div className="p-6 text-center">
-      <h1 className="text-2xl font-bold">Curso no encontrado</h1>
-      <p className="opacity-80 mt-2">Ese curso no existe o todavía no está publicado.</p>
-      <Link to="/catalogo" className="btn btn-primary mt-4">Volver al catálogo</Link>
+      <h1 className="text-2xl font-bold">Este curso no está disponible.</h1>
+      <p className="opacity-80 mt-2">Podés elegir otro en el catálogo.</p>
+      <Link to="/catalogo" className="btn btn-primary mt-4">Ver cursos</Link>
     </div>
   );
 
   const t = (course.title || "").toLowerCase();
+  const esExcel = t.includes("excel");
   const duration = course.duration || (course.durationHours ? `${course.durationHours} hs` : "");
   const category = (course.group && course.group !== "General") ? course.group :
     (course.category && course.category !== "General") ? course.category :
@@ -130,57 +131,65 @@ function CursoDetalle() {
     "Inicio en programación";
   const requisito = course.requirement || course.requisito || course.prerequisite ||
     (t.includes("asistente") ? "Variables, condiciones, listas, funciones y archivos en Python" :
-     t.includes("excel") ? "Uso básico de computadora y archivos." :
+     esExcel ? "Saber usar una computadora y archivos." :
      t.includes("sql") ? "Uso básico de computadora y archivos. No requiere experiencia en programación." :
      t.includes("html") ? "Uso básico de computadora. No requiere Python." : "");
+  const descripcion = esExcel
+    ? "Aprendé a organizar datos, usar fórmulas y crear tablas dinámicas y gráficos. Practicá con una planilla de ingresos y gastos desde cero."
+    : course.description;
 
   return (
     <div className="max-w-3xl mx-auto p-6">
       <Link to="/catalogo" className="link link-primary text-sm">← Volver al catálogo</Link>
       <span className="block text-xs uppercase tracking-widest text-secondary font-semibold mt-4">{category}</span>
       {portadaDe(course) && <img src={portadaDe(course)} alt={course.title} className="w-full aspect-[16/9] object-contain bg-white rounded-xl mt-4" />}
-      <h1 className="font-bold mt-2 mb-2 text-[30px] leading-tight md:text-[40px]">{course.title}</h1>
+      <h1 className="font-bold mt-2 mb-2 text- leading-tight md:text-">{course.title}</h1>
       {course.instructor && <p className="opacity-70">Por {course.instructor}</p>}
 
+      {esExcel && <h2 className="text-2xl font-bold mt-8 mb-2">Organizá tus ingresos y gastos</h2>}
       <h2 className="text-2xl font-bold mt-8 mb-2">Qué vas a aprender</h2>
-      <p className="my-2">{course.description}</p>
+      <p className="my-2">{esExcel ? "Aprendé a ordenar datos y hacer cálculos en Excel mientras armás una planilla de ingresos y gastos." : descripcion}</p>
+      {esExcel && (
+        <>
+          <h2 className="text-2xl font-bold mt-8 mb-2">¿Qué vas a crear?</h2>
+          <p className="my-2">Una planilla para registrar ingresos y gastos. Vas a organizar la información por categorías, calcular totales con fórmulas y crear tablas dinámicas y gráficos.</p>
+        </>
+      )}
 
       <h2 className="text-2xl font-bold mt-8 mb-2">Detalles del curso</h2>
       <ul className="list-disc list-inside space-y-1 opacity-90">
         {duration && <li>Duración: {duration}</li>}
         {course.level && <li>Nivel: {course.level}</li>}
-        {requisito && <li>Requisitos: {requisito}</li>}
-        <li>Ayuda de IA las 24 horas y respaldo humano.</li>
-        <li>Acceso desde cualquier dispositivo.</li>
+        {requisito && <li>¿Qué necesitás para empezar? {requisito}</li>}
+        <li>Podés navegar el campus desde una computadora o un celular.</li>
       </ul>
 
-      <h2 className="text-2xl font-bold mt-8 mb-2">¿Para quién es este curso?</h2>
-      <p className="opacity-90">Para quienes quieren aprender a su ritmo, con cursos claros y acompañamiento real.</p>
-
       <div className="flex flex-col sm:flex-row gap-3 mt-8">
-        <button onClick={handleEnroll} disabled={enrolling || already} className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>
-          {enrolling ? (<><span className="loading loading-spinner loading-sm"></span> Confirmando tu inscripción…</>) : already ? "Ya estás inscripto" : "Inscribirme"}
-        </button>
+        {already ? (
+          <Link to="/dashboard" className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>Ir a Mis cursos</Link>
+        ) : (
+          <button onClick={handleEnroll} disabled={enrolling} className="btn btn-primary flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>
+            {enrolling ? (<><span className="loading loading-spinner loading-sm"></span> Confirmando tu inscripción…</>) : "Inscribirme"}
+          </button>
+        )}
         <Link to="/catalogo" className="btn btn-outline flex-1 w-full sm:w-auto" style={{ minHeight: "44px" }}>Volver al catálogo</Link>
       </div>
-      {enrollMsg && (<div className="su-alert su-alert-info mt-4" role="alert"><span>{enrollMsg}</span>{enrollMsg.includes("sesión") && (<Link to="/login" className="link link-primary ml-2">Ir a Login</Link>)}{enrollMsg.includes("Ya estás inscripto") && (<Link to="/dashboard" className="link link-primary ml-2">Ir a Mi campus</Link>)}</div>)}
-      <p className="text-sm mt-4 opacity-70">{getToken() ? "Ya estás logueado, podés inscribirte y empezar a aprender." : "Creá tu cuenta para inscribirte y empezar a aprender."}</p>
+      {already && <p className="text-sm mt-4 opacity-70">Este curso ya está en Mis cursos. Podés abrirlo desde ahí.</p>}
+      {enrollMsg && (<div className="su-alert su-alert-info mt-4" role="alert"><span>{enrollMsg}</span>{enrollMsg.includes("sesión") && (<Link to="/login" className="link link-primary ml-2">Ingresar</Link>)}</div>)}
+      {!already && <p className="text-sm mt-4 opacity-70">{getToken() ? "Podés inscribirte desde esta página." : "Ingresá a tu cuenta para inscribirte en este curso."}</p>}
 
       {showPopup && (
         <div className="modal modal-open" role="dialog" aria-modal="true" aria-label="Inscripción exitosa">
           <div className="modal-box">
-            <h3 className="font-bold text-2xl">{popupType === "already" ? "Ya estás inscripto" : "¡Te inscribiste!"}</h3>
+            <h3 className="font-bold text-2xl">{popupType === "already" ? "Este curso ya está en Mis cursos" : "¡Inscripción exitosa!"}</h3>
             <p className="py-4 opacity-90">
               {popupType === "already"
-                ? `Ya estás inscripto en ${course.title}. Podés verlo en Mi campus.`
-                : `Te inscribiste en ${course.title}. Ya podés empezar este curso.`}
+                ? "Este curso ya está en Mis cursos. Podés abrirlo desde ahí."
+                : `Te inscribiste en «${course.title}». Podés acceder desde Mis cursos.`}
             </p>
-            <p className="text-sm opacity-70">Ayuda de IA las 24 horas en todos los cursos y el campus.</p>
             <div className="modal-action flex flex-col sm:flex-row gap-3">
-              <Link to="/dashboard" className="btn btn-primary w-full sm:w-auto">Ir a Mi campus</Link>
-              <button onClick={() => setShowPopup(false)} className="btn btn-outline w-full sm:w-auto">
-                {popupType === "already" ? "Cerrar" : "Seguir explorando"}
-              </button>
+              <Link to="/dashboard" className="btn btn-primary w-full sm:w-auto">Ir a Mis cursos</Link>
+              <button onClick={() => setShowPopup(false)} className="btn btn-outline w-full sm:w-auto">Cerrar</button>
             </div>
           </div>
         </div>
