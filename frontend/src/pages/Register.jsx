@@ -22,16 +22,16 @@ function Register() {
     setError(""); setFieldError(""); setIsDuplicate(false);
     const emailNorm = email.trim().toLowerCase();
     setEmail(emailNorm);
-    if (!name.trim()) { setFieldError("name"); setError("Escribí tu nombre."); return; }
-    if (!lastName.trim()) { setFieldError("lastName"); setError("Escribí tu apellido."); return; }
+    if (!name.trim()) { setFieldError("name"); setError("Ingresá tu nombre."); return; }
+    if (!lastName.trim()) { setFieldError("lastName"); setError("Ingresá tu apellido."); return; }
     if (!emailNorm) { setFieldError("email"); setError("Ingresá tu correo electrónico."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) { setFieldError("email"); setError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
     if (!password) { setFieldError("password"); setError("Ingresá tu contraseña."); return; }
-    if (password.length < 8) { setFieldError("password"); setError("La contraseña tiene que tener al menos 8 caracteres."); return; }
+    if (password.length < 8) { setFieldError("password"); setError("Usá al menos 8 caracteres."); return; }
     if (!/[A-Z]/.test(password)) { setFieldError("password"); setError("La contraseña debe tener al menos una letra mayúscula."); return; }
     if (!/[0-9]/.test(password)) { setFieldError("password"); setError("La contraseña debe tener al menos un número."); return; }
-    if (!confirm) { setFieldError("confirm"); setError("Confirmá tu contraseña."); return; }
-    if (password !== confirm) { setFieldError("confirm"); setError("Las contraseñas no coinciden. Revisalas e intentá de nuevo."); return; }
+    if (!confirm) { setFieldError("confirm"); setError("Repetí tu contraseña para continuar."); return; }
+    if (password !== confirm) { setFieldError("confirm"); setError("Las contraseñas no coinciden. Revisá la confirmación."); return; }
     if (!terms) { setFieldError("terms"); setError("Aceptá los términos y condiciones para seguir."); return; }
     setLoading(true);
     try {
@@ -56,22 +56,22 @@ function Register() {
 
   return (
     <div className="p-6 max-w-md mx-auto">
-      <h1 className="text-3xl font-bold text-center">Creá tu cuenta</h1>
-      <p className="opacity-80 text-center mt-2">Empezá a aprender hoy.</p>
+      <h1 className="text-3xl font-bold text-center">Creá tu cuenta en SkillUp Campus</h1>
+      <p className="opacity-80 text-center mt-2">Elegí un curso y practicá con un proyecto que puedas usar en tu trabajo o en una tarea propia.</p>
       {success ? (
         <div role="alert" style={{ backgroundColor: "#ECFDF5", color: "#065F46", border: "1px solid #10B981", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
           <span aria-hidden="true">✅</span>
-          <span>Tu cuenta ya está lista. Ahora podés iniciar sesión y elegir que querés aprender.</span>
+          <span>Tu cuenta ya está lista. Ingresá para elegir tu primer curso.</span>
         </div>
       ) : error && (
         <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}>
-          <span aria-hidden="true">⚠️</span>
+          <span aria-hidden="true">⚠</span>
           <span>{error} {isDuplicate && (<> <Link to={`/login?email=${encodeURIComponent(email.trim().toLowerCase())}`} className="link font-bold">Iniciar sesión</Link></>)}</span>
         </div>
       )}
       {success ? (
         <div className="card bg-base-100 shadow p-6 mt-6 text-center">
-          <button type="button" className="btn btn-primary w-full" onClick={() => navigate("/login", { state: { justRegistered: true, email: email.trim().toLowerCase() } })}>Ir a iniciar sesion</button>
+          <button type="button" className="btn btn-primary w-full" onClick={() => navigate("/login", { state: { justRegistered: true, email: email.trim().toLowerCase() } })}>Ingresar</button>
           <p className="text-sm text-center mt-4"><Link to="/catalogo" className="link link-primary">Ver cursos</Link></p>
         </div>
       ) : (
@@ -85,14 +85,14 @@ function Register() {
           <label className="text-sm font-bold">Contraseña</label>
           <input className="input input-bordered w-full mb-1" style={inputStyle("password")} type="password" value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
           <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayúscula y 1 número.</p>
-          <label className="text-sm font-bold">Confirmar contraseña</label>
+          <label className="text-sm font-bold">Repetí tu contraseña</label>
           <input className="input input-bordered w-full mb-3" style={inputStyle("confirm")} type="password" value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
           <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
             <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>{setTerms(e.target.checked); setFieldError(""); setError("");}} />
             <span>Acepto términos y condiciones</span>
           </label>
-          <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando..." : "Crear mi cuenta"}</button>
-          <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Iniciar sesión</Link></p>
+          <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando tu cuenta…" : "Crear mi cuenta"}</button>
+          <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Ingresá</Link>.</p>
         </form>
       )}
     </div>
