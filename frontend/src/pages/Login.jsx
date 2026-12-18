@@ -15,8 +15,8 @@ function Login() {
     document.title = "Acceder al campus | SkillUp Campus";
     const preEmail = searchParams.get("email");
     if (preEmail) setEmail(preEmail);
-    if (location.state?.fromCourse) setInfo("Para inscribirte, primero iniciá sesión. Después volvemos al curso.");
-    if (location.state?.needLogin) setInfo("Para continuar, iniciá sesión.");
+    if (location.state?.fromCourse) setInfo("Ingresá a tu cuenta para inscribirte en este curso.");
+    if (location.state?.needLogin) setInfo("Ingresá a tu cuenta para continuar.");
   }, []);
   const handleSubmit = async (e) => {
     e.preventDefault(); setError(""); setInfo("");
@@ -30,7 +30,7 @@ function Login() {
       const user = data?.user || data?.data?.user;
       const returnTo = location.state?.returnTo;
       if (returnTo) navigate(returnTo, { replace: true });
-      else if (String(user?.role || "").toUpperCase() === "ADMIN") navigate("/admin-dashboard", { replace: true });
+      else if (String(user?.role || "").toUpperCase() === "ADMIN") navigate("/admin", { replace: true });
       else navigate("/dashboard", { replace: true });
     } catch (err) {
       setLoading(false);
@@ -39,7 +39,7 @@ function Login() {
         saveSession(isAdmin ? "demo-admin" : "demo-estudiante", { id: isAdmin ? "admin1" : "u1", name: isAdmin ? "Admin SkillUp" : "Estudiante Demo", email: emailNorm, role: isAdmin ? "ADMIN" : "ESTUDIANTE" });
         const returnTo = location.state?.returnTo;
         if (returnTo) navigate(returnTo, { replace: true });
-        else navigate(isAdmin ? "/admin-dashboard" : "/catalogo", { replace: true });
+        else navigate(isAdmin ? "/admin" : "/catalogo", { replace: true });
         return;
       }
       if (err.status === 429) { setError("Esperá un momento para volver a ingresar."); }
@@ -52,9 +52,9 @@ else {
   return (
     <div className="p-6 max-w-md mx-auto">
       <h1 className="text-3xl font-bold text-center">Entrá a SkillUp Campus</h1>
-      <p className="opacity-80 text-center mt-2">Seguí aprendiendo a tu ritmo.</p>
-      {info && <div role="alert" style={{ backgroundColor: "#EFF6FF", color: "#1E40AF", border: "1px solid #1D4ED8", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">ℹ️</span><span>{info}</span></div>}
-      {error && <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">⚠️</span><span>{error}</span></div>}
+      <p className="opacity-80 text-center mt-2">Ingresá para seguir aprendiendo o elegir tu próximo curso.</p>
+      {info && <div role="alert" style={{ backgroundColor: "#EFF6FF", color: "#1E40AF", border: "1px solid #1D4ED8", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">ℹ</span><span>{info}</span></div>}
+      {error && <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">⚠</span><span>{error}</span></div>}
       <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-6" noValidate>
         <label className="text-sm font-bold">Correo electrónico</label>
         <input className="input input-bordered w-full mb-3" type="text" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
@@ -65,8 +65,8 @@ else {
     {showPassword ? "Ocultar" : "Mostrar"}
   </button>
 </div>
-        <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Ingresando..." : "Ingresar"}</button>
-        <p className="text-sm text-center mt-4">¿No tenés cuenta? <Link to="/register" className="link link-primary">Crear cuenta</Link></p>
+        <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Ingresando…" : "Ingresar"}</button>
+        <p className="text-sm text-center mt-4">¿Todavía no tenés cuenta? <Link to="/register" className="link link-primary">Creá tu cuenta</Link>.</p>
       </form>
     </div>
   );
