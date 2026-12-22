@@ -60,6 +60,12 @@ const getAllCourses = async () => {
   return courses.map(formatCourseResponse);
 };
 
+const getAllCoursesAdmin = async () => {
+  const courses = await courseRepository.findAll({});
+  return courses.map(formatCourseResponse);
+};
+
+
 const getCourseById = async (rawId) => {
   const id = parsePositiveInt(rawId);
   if (!id) {
@@ -205,4 +211,4 @@ const deleteCourse = async (rawId) => {
   return { id: existing.id, title: existing.title };
 };
 
-module.exports = { getAllCourses, getCourseById, createCourse, updateCourse, deleteCourse };
+module.exports = { getAllCourses, getAllCoursesAdmin, getCourseById, createCourse, updateCourse, deleteCourse };

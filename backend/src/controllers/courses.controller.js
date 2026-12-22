@@ -9,12 +9,16 @@ const coursesService = require('../services/courses.service');
 // ── GET /api/courses ──────────────────────────────────────────────────────────
 const getAllCourses = async (req, res, next) => {
   try {
-    const courses = await coursesService.getAllCourses();
+    const includeInactive = req.query.all === 'true' || req.query.includeInactive === 'true';
+    const courses = includeInactive
+      ? await coursesService.getAllCoursesAdmin()
+      : await coursesService.getAllCourses();
     res.status(200).json(courses);
   } catch (err) {
     next(err);
   }
 };
+
 
 // ── GET /api/courses/:id ──────────────────────────────────────────────────────
 const getCourseById = async (req, res, next) => {
