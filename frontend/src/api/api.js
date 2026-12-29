@@ -12,11 +12,21 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
 // Semana 6 - Admin: GET /api/admin/users
 export async function getAdminUsers() {
   const token = localStorage.getItem("token");
-  return request("/admin/users", {
+  return request("/admin/courses", {
     method: "GET",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 }
+
+export async function getAdminCourses() {
+  const token = localStorage.getItem("token");
+  return request("/admin/courses", {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
+
 
 // Semana 6 - Admin: POST /api/courses (crear) - PUT /api/courses/:id (editar) - DELETE /api/courses/:id
 export async function createCourse(course) {
@@ -47,16 +57,13 @@ export async function deleteCourse(id) {
 
 export function trackEvent(event, props = {}) {
   const payload = { event, ...props, at: new Date().toISOString() };
-  // 1. Para ver en DevTools > Consola
   console.log("[SkillUp Event]", payload);
-  // 2. Guardado local para el reporte del PM - Semanas 1 y 2
   try {
     const prev = JSON.parse(localStorage.getItem("skillup_events") || "[]");
     prev.push(payload);
     localStorage.setItem("skillup_events", JSON.stringify(prev.slice(-200)));
   } catch {}
-  // 3. Si backend tiene /api/events, lo manda. Si da 404, no rompe nada.
-  fetch(`${API_URL}/events`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
+  // Sin POST a /api/events: el backend no tiene ese endpoint y generaba 404 (QA CP-ADM-14)
   return payload;
 }
 export const track = trackEvent;

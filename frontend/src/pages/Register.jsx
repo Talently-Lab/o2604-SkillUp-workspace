@@ -78,26 +78,26 @@ function Register() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="card bg-base-100 shadow p-6 mt-6">
-          <label className="text-sm font-bold">Nombre</label>
-          <input className="input input-bordered w-full mb-3" style={inputStyle("name")} value={name} onChange={(e)=>{setName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu nombre" />
+          <label className="text-sm font-bold ">Nombre</label>
+          <input name="given-name" autoComplete="given-name" className="input input-bordered w-full mb-3" style={inputStyle("name")} value={name} onChange={(e)=>{setName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu nombre" />
           <label className="text-sm font-bold">Apellido</label>
-          <input className="input input-bordered w-full mb-3" style={inputStyle("lastName")} value={lastName} onChange={(e)=>{setLastName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu apellido" />
+          <input name="family-name" autoComplete="family-name" className="input input-bordered w-full mb-3" style={inputStyle("lastName")} value={lastName} onChange={(e)=>{setLastName(e.target.value); setFieldError(""); setError("");}} placeholder="Tu apellido" />
           <label className="text-sm font-bold">Correo electrónico</label>
-          <input className="input input-bordered w-full mb-3" style={inputStyle("email")} type="text" inputMode="email" autoComplete="email" value={email} onChange={(e)=>{setEmail(e.target.value); setFieldError(""); setError("");}} onBlur={(e)=>setEmail(e.target.value.trim().toLowerCase())} placeholder="nombre@ejemplo.com" />
+          <input name="email" autoComplete="email" className="input input-bordered w-full mb-3" style={inputStyle("email")} type="text" inputMode="email" autoComplete="email" value={email} onChange={(e)=>{setEmail(e.target.value); setFieldError(""); setError("");}} onBlur={(e)=>setEmail(e.target.value.trim().toLowerCase())} placeholder="nombre@ejemplo.com" />
           <label className="text-sm font-bold">Contraseña</label>
           <div className="relative mb-1">
-            <input className="input input-bordered w-full pr-24" style={inputStyle("password")} type={showPassword ? "text" : "password"} value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
+            <input name="new-password" autoComplete="new-password" className="input input-bordered w-full pr-24" style={inputStyle("password")} type={showPassword ? "text" : "password"} value={password} onChange={(e)=>{setPassword(e.target.value); setFieldError(""); setError("");}} placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" />
             <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>{showPassword ? "Ocultar" : "Mostrar"}</button>
           </div>
           <p className="text-xs opacity-70 mb-3">Usá al menos 8 caracteres, 1 mayúscula y 1 número.</p>
           <label className="text-sm font-bold">Repetí tu contraseña</label>
           <div className="relative mb-3">
-            <input className="input input-bordered w-full pr-24" style={inputStyle("confirm")} type={showConfirm ? "text" : "password"} value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
+            <input name="confirm-password" autoComplete="new-password" className="input input-bordered w-full pr-24" style={inputStyle("confirm")} type={showConfirm ? "text" : "password"} value={confirm} onChange={(e)=>{setConfirm(e.target.value); setFieldError(""); setError("");}} placeholder="Repetí tu contraseña" />
             <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? "Ocultar contraseña" : "Mostrar contraseña"}>{showConfirm ? "Ocultar" : "Mostrar"}</button>
           </div>
           <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
             <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>{setTerms(e.target.checked); setFieldError(""); setError("");}} />
-            <span>Acepto términos y condiciones</span>
+            <span>Acepto <Link to="/terminos" target="_blank" className="link link-primary">términos y condiciones</Link></span>
           </label>
           <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando tu cuenta…" : "Crear mi cuenta"}</button>
           <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Ingresá</Link>.</p>

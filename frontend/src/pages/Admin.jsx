@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getCourses, getAdminUsers, createCourse, updateCourse, deleteCourse, getSessionUser } from "../api/api";
+import { getAdminCourses, getAdminUsers, createCourse, updateCourse, deleteCourse, getSessionUser } from "../api/api";
 
 const FORM_VACIO = { title: "", description: "", instructor: "", duration: "", price: "", status: "ACTIVO" };
 
@@ -26,7 +26,7 @@ function Admin() {
     setUser(u);
     (async () => {
       try {
-        const data = await getCourses();
+        const data = await getAdminCourses();
         setCourses(Array.isArray(data) ? data : data.data || []);
       } catch { setCourses([]); }
       try {
@@ -73,14 +73,18 @@ function Admin() {
       durationHours: durNum || undefined,
       price: form.price,
       status: form.status,
+      isActive: form.status === "ACTIVO",
+      active: form.status === "ACTIVO",
+	  isPublished: form.status === "ACTIVO",
     };
     setSaving(true);
     try {
       if (editing) {
-        await updateCourse(editing.id, payload);
-        setCourses(courses.map((c) => String(c.id) === String(editing.id) ? { ...c, ...payload } : c));
-        showMsg(`Guardaste los cambios de «${payload.title}».`, "success");
-      } else {
+  await updateCourse(editing.id, payload);
+  const data = await getAdminCourses();
+  setCourses(Array.isArray(data) ? data : data.data || []);
+  showMsg(`Guardaste los cambios de «${payload.title}».`, "success");
+} else {
         const created = await createCourse(payload);
         const newCourse = created?.course || created?.data || { ...payload, id: `tmp-${Date.now()}` };
         setCourses([...courses, newCourse]);

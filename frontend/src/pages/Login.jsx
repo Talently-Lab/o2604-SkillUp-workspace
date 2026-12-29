@@ -57,10 +57,10 @@ else {
       {error && <div role="alert" style={{ backgroundColor: "#FEF2F2", color: "#7F1D1D", border: "1px solid #B91C1C", borderRadius: "8px", padding: "12px", display: "flex", gap: "8px", marginTop: "16px" }}><span aria-hidden="true">⚠</span><span>{error}</span></div>}
       <form onSubmit={handleSubmit} className="card bg-base-100 shadow p-6 mt-6" noValidate>
         <label className="text-sm font-bold">Correo electrónico</label>
-        <input className="input input-bordered w-full mb-3" type="text" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
+		<input name="email" className="input input-bordered w-full mb-3" type="text" inputMode="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ejemplo.com" />
         <label className="text-sm font-bold">Contraseña</label>
         <div className="relative mb-4">
-  <input className="input input-bordered w-full pr-24" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Tu contraseña" />
+  <input name="current-password" className="input input-bordered w-full pr-24" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Tu contraseña" />
   <button type="button" className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>
     {showPassword ? "Ocultar" : "Mostrar"}
   </button>
