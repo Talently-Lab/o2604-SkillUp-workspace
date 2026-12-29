@@ -11,6 +11,7 @@ function Footer() {
         <nav className="flex flex-wrap gap-4">
           <Link to="/">Inicio</Link>
           <Link to="/catalogo">Cursos</Link>
+		  <Link to="/terminos">Términos</Link>
           {isLogged ? (isAdmin ? <Link to="/admin-dashboard">Administración</Link> : <Link to="/dashboard">Mi campus</Link>) : (<><Link to="/login">Entrar</Link><Link to="/register">Crear cuenta</Link></>)}
         </nav>
       </div>

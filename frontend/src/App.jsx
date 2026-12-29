@@ -2,16 +2,14 @@ import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Catalogo from "./pages/Catalogo";
 import Admin from "./pages/Admin";
-
 import Register from "./pages/Register";
-
 import DashboardUsuario from "./pages/DashboardUsuario";
 import CursoDetalle from "./pages/CursoDetalle";
+import Terminos from "./pages/Terminos";
 
 function NotFound() {
   return (
@@ -47,7 +45,9 @@ function App() {
           <Route path="/dashboard" element={<DashboardUsuario />} />
           <Route path="/curso/:id" element={<CursoDetalle />} />
           <Route path="/admin-dashboard" element={<Navigate to="/admin" replace />} />
+		  <Route path="/terminos" element={<Terminos />} />
           <Route path="*" element={<NotFound />} />
+		  
         </Routes>
       </main>
 

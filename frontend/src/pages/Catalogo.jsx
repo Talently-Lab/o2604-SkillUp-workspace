@@ -58,22 +58,23 @@ function Catalogo() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("Todas");
   const [nivel, setNivel] = useState("Todos");
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     document.title = "Catálogo de cursos prácticos | SkillUp Campus";
     fetch(`${import.meta.env.VITE_API_URL}/courses`)
-      .then((res) => res.json())
-      .then((data) => {
-        const list = Array.isArray(data) ? data : data.data || [];
-        const clean = dedupById(list).slice(0, 20).map(aplicarDatosMarina);
-        setCourses(clean.length > 0 ? clean : CURSOS_MKTG);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error(error);
-        setCourses(CURSOS_MKTG);
-        setLoading(false);
-      });
+  .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
+  .then((data) => {
+    const list = Array.isArray(data) ? data : data.data || [];
+    setCourses(dedupById(list).slice(0, 20).map(aplicarDatosMarina));
+    setLoading(false);
+  })
+  .catch((error) => {
+    console.error(error);
+    setError(true);
+    setCourses(CURSOS_MKTG);
+    setLoading(false);
+  });
   }, []);
 
   useEffect(() => {
@@ -110,9 +111,12 @@ function Catalogo() {
           {cats.map((c) => <option key={c}>{c}</option>)}
         </select>
       </div>
+	  {error && !loading && <p className="text-center text-sm mb-4" role="alert">No pudimos cargar los cursos en este momento. Te mostramos una selección mientras tanto.</p>}
       {loading ? (
-        <p className="text-center py-12">Cargando cursos...</p>
-      ) : cat === "Todas" && q === "" ? (
+  <p className="text-center py-12">Cargando cursos...</p>
+) : courses.length === 0 ? (
+  <p className="text-center py-12">Todavía no hay cursos publicados.</p>
+) : cat === "Todas" && q === "" ?(
         <>
           {seccion("Ofimática y primeros pasos en datos", grupoOfimatica)}
           {seccion("Inicio en programación", grupoInicio)}

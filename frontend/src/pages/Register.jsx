@@ -97,7 +97,7 @@ function Register() {
           </div>
           <label className="flex items-center gap-2 text-sm mt-1 mb-4" style={fieldError==="terms" ? { color: "#7F1D1D" } : {}}>
             <input type="checkbox" className="checkbox" checked={terms} onChange={(e)=>{setTerms(e.target.checked); setFieldError(""); setError("");}} />
-            <span>Acepto términos y condiciones</span>
+            <span>Acepto <Link to="/terminos" target="_blank" className="link link-primary">términos y condiciones</Link></span>
           </label>
           <button type="submit" className="btn btn-primary w-full" disabled={loading}>{loading ? "Creando tu cuenta…" : "Crear mi cuenta"}</button>
           <p className="text-sm text-center mt-4">¿Ya tenés cuenta? <Link to="/login" className="link link-primary">Ingresá</Link>.</p>
